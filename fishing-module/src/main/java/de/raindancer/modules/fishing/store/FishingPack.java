@@ -55,7 +55,6 @@ public final class FishingPack {
         packs.withdraw(OWNER.toLowerCase(java.util.Locale.ROOT) + ":" + NAME);
     }
 
-    /** The item model of a sea chest: whole, or the body and lid the opening animates apart. */
     /** The painting behind a skill tree branch; the house's for a branch without one. */
     public static de.raindancer.core.ui.menu.Backdrop treeBackdrop(String branch) {
         int index = SCENES.indexOf(branch);
@@ -66,6 +65,7 @@ public final class FishingPack {
                 "\uF808" + (char) (0xE000 + index) + "\uF8A9", TREE_INK);
     }
 
+    /** The item model of a sea chest: whole, or the body and lid the opening animates apart. */
     public static String chestModel(String chest, String part) {
         return NAMESPACE + ":chest/" + chest + (part.isEmpty() ? "" : "_" + part);
     }
