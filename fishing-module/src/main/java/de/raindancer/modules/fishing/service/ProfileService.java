@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.service;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.core.platform.util.Scheduling;
 import de.raindancer.core.social.economy.EconomyResult;
 import de.raindancer.core.social.economy.Fees;
@@ -14,7 +16,7 @@ import de.raindancer.modules.fishing.model.FisherProfile;
 import de.raindancer.modules.fishing.model.FishingTree;
 import de.raindancer.modules.fishing.model.Perks;
 import de.raindancer.modules.fishing.model.Water;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.rules.LevelRule;
 import de.raindancer.modules.fishing.rules.TreeRule;
 import de.raindancer.modules.fishing.store.ProfileStore;
@@ -82,17 +84,17 @@ public final class ProfileService implements IFishingService {
     }
 
     /** Records a catch of fish and its experience, and announces a level reached. */
-    public void caught(Player player, String fishId, int amount, Tier tier, double kilos) {
+    public void caught(Player player, String fishId, int amount, Rarity tier, double kilos) {
         caught(player, fishId, amount, tier, kilos, null);
     }
 
     /** @param water where it was caught, for the tree's lava and void experience; null for anywhere */
-    public void caught(Player player, String fishId, int amount, Tier tier, double kilos, Water water) {
+    public void caught(Player player, String fishId, int amount, Rarity tier, double kilos, Water water) {
         caught(player, fishId, amount, tier, kilos, water, null);
     }
 
     /** @param mutation the variant it came up as, or null; a new variant counts as a first catch for experience */
-    public void caught(Player player, String fishId, int amount, Tier tier, double kilos, Water water,
+    public void caught(Player player, String fishId, int amount, Rarity tier, double kilos, Water water,
                        de.raindancer.modules.fishing.model.Mutation mutation) {
         UUID id = player.getUniqueId();
         boolean first = of(id).caught(fishId) == 0 || mutation != null && !of(id).hasVariant(fishId, mutation);
@@ -101,7 +103,7 @@ public final class ProfileService implements IFishingService {
                             .withVariant(fishId, mutation);
                     return water == Water.VOID ? changed.withVoidCatch(tier, amount) : changed;
                 },
-                BONUS.experience((long) tier.experience() * amount, perks(id), water, first));
+                BONUS.experience((long) Tiers.experience(tier) * amount, perks(id), water, first));
         afterCatch.accept(player, fishId);
     }
 
@@ -115,9 +117,9 @@ public final class ProfileService implements IFishingService {
         reward(player, UnaryOperator.identity(), experience);
     }
 
-    public void openedChest(Player player, Tier tier) {
+    public void openedChest(Player player, Rarity tier) {
         reward(player, profile -> profile.withChestOpened(tier),
-                BONUS.chestExperience(tier.experience() * 2L, perks(player.getUniqueId())));
+                BONUS.chestExperience(Tiers.experience(tier) * 2L, perks(player.getUniqueId())));
     }
 
     private void reward(Player player, UnaryOperator<FisherProfile> change, long experience) {

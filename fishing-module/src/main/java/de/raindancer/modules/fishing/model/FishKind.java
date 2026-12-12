@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.model;
 
+import de.raindancer.core.content.Rarity;
+
 import java.util.Set;
 
 /**
@@ -11,7 +13,7 @@ import java.util.Set;
  * @param shape  its model's shape in the catalogue (slim, deep, eel …), or null
  * @param temper how it swims in an aquarium when the catalogue says, or null for what its shape suggests
  */
-public record FishKind(String id, String name, Tier tier, Set<Water> waters, boolean glows, Set<String> biomes,
+public record FishKind(String id, String name, Rarity tier, Set<Water> waters, boolean glows, Set<String> biomes,
                        String shape, String temper) {
 
     /** The nether's own biomes; lava anywhere else is the overworld's. */
@@ -23,11 +25,11 @@ public record FishKind(String id, String name, Tier tier, Set<Water> waters, boo
         biomes = biomes == null ? Set.of() : Set.copyOf(biomes);
     }
 
-    public FishKind(String id, String name, Tier tier, Set<Water> waters, boolean glows) {
+    public FishKind(String id, String name, Rarity tier, Set<Water> waters, boolean glows) {
         this(id, name, tier, waters, glows, Set.of());
     }
 
-    public FishKind(String id, String name, Tier tier, Set<Water> waters, boolean glows, Set<String> biomes) {
+    public FishKind(String id, String name, Rarity tier, Set<Water> waters, boolean glows, Set<String> biomes) {
         this(id, name, tier, waters, glows, biomes, null, null);
     }
 

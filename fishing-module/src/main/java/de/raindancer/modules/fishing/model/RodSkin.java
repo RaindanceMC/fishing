@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.model;
 
+import de.raindancer.core.content.Rarity;
+
 import java.util.Locale;
 import java.util.Optional;
 
@@ -17,17 +19,17 @@ public enum RodSkin {
     TIDEPOOL("Tidepool", "#ff9a70", 0, Water.WARM_OCEAN, null),
     MAGMA("Magma", "#ff7a1a", 0, Water.LAVA, null),
     GOLDEN("Golden", "#f0c650", 40, null, null),
-    ABYSSAL("Abyssal", "#3ad8c8", 0, null, Tier.EPIC),
-    BONEWHALE("Bonewhale", "#ece4d0", 0, null, Tier.LEGENDARY),
-    STARFALL("Starfall", "#ffe88a", 0, null, Tier.MYTHIC);
+    ABYSSAL("Abyssal", "#3ad8c8", 0, null, Rarity.EPIC),
+    BONEWHALE("Bonewhale", "#ece4d0", 0, null, Rarity.LEGENDARY),
+    STARFALL("Starfall", "#ffe88a", 0, null, Rarity.MYTHIC);
 
     private final String title;
     private final String hex;
     private final int level;
     private final Water water;
-    private final Tier chest;
+    private final Rarity chest;
 
-    RodSkin(String title, String hex, int level, Water water, Tier chest) {
+    RodSkin(String title, String hex, int level, Water water, Rarity chest) {
         this.title = title;
         this.hex = hex;
         this.level = level;
@@ -52,7 +54,7 @@ public enum RodSkin {
     }
 
     /** The sea chest tier its token comes out of; null when it is earned by fishing. */
-    public Tier chest() {
+    public Rarity chest() {
         return chest;
     }
 

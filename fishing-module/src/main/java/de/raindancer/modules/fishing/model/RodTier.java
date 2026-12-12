@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.model;
 
+import de.raindancer.core.content.Rarity;
+
 import java.util.Locale;
 import java.util.Optional;
 
@@ -18,15 +20,15 @@ import java.util.Optional;
  * @param line        what its line is crafted from
  */
 public enum RodTier {
-    REED("Reed Rod", Tier.COMMON, 1, 80, 5, 5, 0, 0, null, "bamboo", "string"),
-    REEF("Reef Rod", Tier.UNCOMMON, 5, 300, 8, 8, 5, 20, null, "prismarine_shard", "string"),
-    PEARL("Pearl Rod", Tier.RARE, 12, 900, 12, 12, 10, 40, null, "prismarine_crystals", "string"),
-    EMBER("Ember Rod", Tier.EPIC, 18, 2000, 15, 15, 15, 50, Water.LAVA, "blaze_rod", "magma_cream"),
-    LEVIATHAN("Leviathan Rod", Tier.LEGENDARY, 30, 5000, 20, 20, 22, 70, Water.LAVA, "gold_ingot", "string"),
-    VOID("Void Rod", Tier.MYTHIC, 40, 12000, 25, 25, 30, 90, Water.VOID, "end_rod", "phantom_membrane");
+    REED("Reed Rod", Rarity.COMMON, 1, 80, 5, 5, 0, 0, null, "bamboo", "string"),
+    REEF("Reef Rod", Rarity.UNCOMMON, 5, 300, 8, 8, 5, 20, null, "prismarine_shard", "string"),
+    PEARL("Pearl Rod", Rarity.RARE, 12, 900, 12, 12, 10, 40, null, "prismarine_crystals", "string"),
+    EMBER("Ember Rod", Rarity.EPIC, 18, 2000, 15, 15, 15, 50, Water.LAVA, "blaze_rod", "magma_cream"),
+    LEVIATHAN("Leviathan Rod", Rarity.LEGENDARY, 30, 5000, 20, 20, 22, 70, Water.LAVA, "gold_ingot", "string"),
+    VOID("Void Rod", Rarity.MYTHIC, 40, 12000, 25, 25, 30, 90, Water.VOID, "end_rod", "phantom_membrane");
 
     private final String title;
-    private final Tier tier;
+    private final Rarity tier;
     private final int level;
     private final long cost;
     private final int waitPercent;
@@ -37,7 +39,7 @@ public enum RodTier {
     private final String shaft;
     private final String line;
 
-    RodTier(String title, Tier tier, int level, long cost, int waitPercent, int chestPermille, int rarePercent,
+    RodTier(String title, Rarity tier, int level, long cost, int waitPercent, int chestPermille, int rarePercent,
             int doublePermille, Water fishes, String shaft, String line) {
         this.title = title;
         this.tier = tier;
@@ -56,7 +58,7 @@ public enum RodTier {
         return title;
     }
 
-    public Tier tier() {
+    public Rarity tier() {
         return tier;
     }
 
@@ -108,8 +110,8 @@ public enum RodTier {
     }
 
     /** What the crafted rod needs besides shaft and line: any fish of this tier (the Void Rod: legendary). */
-    public Tier fishIngredient() {
-        return this == VOID ? Tier.LEGENDARY : tier;
+    public Rarity fishIngredient() {
+        return this == VOID ? Rarity.LEGENDARY : tier;
     }
 
     public String id() {

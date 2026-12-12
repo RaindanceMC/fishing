@@ -7,7 +7,7 @@ import de.raindancer.modules.fishing.FishingSettings;
 import de.raindancer.modules.fishing.model.Catalog;
 import de.raindancer.modules.fishing.model.Dish;
 import de.raindancer.modules.fishing.model.FishKind;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -158,7 +158,7 @@ public final class DishService implements IFishingService {
                     player.addPotionEffect(new PotionEffect(type, ticks, effect.amplifier()));
                 }
             }
-            if (dish.tier().atLeast(Tier.EPIC)) {
+            if (dish.tier().atLeast(Rarity.EPIC)) {
                 messages.send(player, "fishing.dish.eaten", "dish", dish.name());
             }
         });

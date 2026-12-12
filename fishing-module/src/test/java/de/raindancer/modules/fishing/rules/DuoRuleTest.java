@@ -3,7 +3,7 @@ package de.raindancer.modules.fishing.rules;
 import de.raindancer.modules.fishing.model.Catalog;
 import de.raindancer.modules.fishing.model.Duo;
 import de.raindancer.modules.fishing.model.FisherProfile;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 import de.raindancer.modules.fishing.store.CatalogReader;
 import org.junit.jupiter.api.DisplayName;
@@ -23,15 +23,15 @@ class DuoRuleTest {
     @DisplayName("Rain, Hydro and Yeuk have their own legendary fish: the hoodfin in frozen water, the dragonet in rivers, the sweaterfin in rivers and the sea")
     void theOwnersFish() {
         assertThat(CATALOG.fish("raindancer_hoodfin")).hasValueSatisfying(kind -> {
-            assertThat(kind.tier()).isEqualTo(Tier.LEGENDARY);
+            assertThat(kind.tier()).isEqualTo(Rarity.LEGENDARY);
             assertThat(kind.waters()).containsExactly(Water.FROZEN);
         });
         assertThat(CATALOG.fish("hydro_dragonet")).hasValueSatisfying(kind -> {
-            assertThat(kind.tier()).isEqualTo(Tier.LEGENDARY);
+            assertThat(kind.tier()).isEqualTo(Rarity.LEGENDARY);
             assertThat(kind.waters()).containsExactly(Water.RIVER);
         });
         assertThat(CATALOG.fish("yeukoula_sweaterfin")).hasValueSatisfying(kind -> {
-            assertThat(kind.tier()).isEqualTo(Tier.LEGENDARY);
+            assertThat(kind.tier()).isEqualTo(Rarity.LEGENDARY);
             assertThat(kind.waters()).containsExactlyInAnyOrder(Water.RIVER, Water.OCEAN);
             assertThat(new SwimRule().personality(kind).temper()).isEqualTo(SwimRule.Temper.CALM);
         });
@@ -83,7 +83,7 @@ class DuoRuleTest {
     @DisplayName("the duo's dish needs one of each of its fish")
     void theDuoDish() {
         assertThat(CATALOG.dish("rain_and_hydro_platter")).hasValueSatisfying(dish -> {
-            assertThat(dish.tier()).isEqualTo(Tier.LEGENDARY);
+            assertThat(dish.tier()).isEqualTo(Rarity.LEGENDARY);
             assertThat(dish.ingredients()).contains("raindancer_hoodfin", "hydro_dragonet");
         });
     }

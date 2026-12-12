@@ -4,7 +4,7 @@ import de.raindancer.core.ui.tree.NodeState;
 import de.raindancer.modules.fishing.model.FisherProfile;
 import de.raindancer.core.ui.tree.SkillTree;
 import de.raindancer.modules.fishing.model.FishingTree;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.core.ui.tree.TreeNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,8 +31,8 @@ class TreeRuleTest {
     @DisplayName("a point per level, and one more for each sea chest tier first opened and each ten kinds of fish caught")
     void points() {
         assertThat(rule.points(atLevel(7))).isEqualTo(7);
-        FisherProfile seasoned = atLevel(7).withChestOpened(Tier.COMMON).withChestOpened(Tier.COMMON)
-                .withChestOpened(Tier.EPIC);
+        FisherProfile seasoned = atLevel(7).withChestOpened(Rarity.COMMON).withChestOpened(Rarity.COMMON)
+                .withChestOpened(Rarity.EPIC);
         for (int n = 0; n < 21; n++) {
             seasoned = seasoned.withCatch("fish_" + n, 1);
         }

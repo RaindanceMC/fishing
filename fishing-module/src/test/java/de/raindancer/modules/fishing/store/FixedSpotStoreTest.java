@@ -1,7 +1,7 @@
 package de.raindancer.modules.fishing.store;
 
 import de.raindancer.modules.fishing.model.Spot;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.DisplayName;
@@ -17,7 +17,7 @@ class FixedSpotStoreTest {
     @DisplayName("a fixed spot written and read back is the same spot")
     void roundTrip() throws Exception {
         UUID id = UUID.randomUUID();
-        Spot spot = Spot.fixed(id, UUID.randomUUID(), 10.5, 62.9, -40.5, Water.WARM_OCEAN, Tier.LEGENDARY, 6.5);
+        Spot spot = Spot.fixed(id, UUID.randomUUID(), 10.5, 62.9, -40.5, Water.WARM_OCEAN, Rarity.LEGENDARY, 6.5);
         YamlConfiguration yaml = new YamlConfiguration();
         FixedSpotStore.write(yaml, "spots." + id, spot);
         YamlConfiguration reread = new YamlConfiguration();

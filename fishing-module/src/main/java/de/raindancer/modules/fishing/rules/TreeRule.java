@@ -5,7 +5,7 @@ import de.raindancer.core.ui.tree.SkillTree;
 import de.raindancer.core.ui.tree.TreeNode;
 import de.raindancer.modules.fishing.model.FisherProfile;
 import de.raindancer.modules.fishing.model.Perks;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 
 import java.util.Optional;
 
@@ -36,7 +36,7 @@ public final class TreeRule implements IFishingRule {
 
     public int bonus(FisherProfile profile) {
         int tiers = 0;
-        for (Tier tier : Tier.values()) {
+        for (Rarity tier : Rarity.values()) {
             tiers += profile.opened(tier) > 0 ? 1 : 0;
         }
         return tiers + profile.caught().size() / KINDS_PER_POINT;

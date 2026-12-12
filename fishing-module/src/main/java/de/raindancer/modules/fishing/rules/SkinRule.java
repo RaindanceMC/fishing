@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.rules;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.modules.fishing.model.Catalog;
 import de.raindancer.modules.fishing.model.FishKind;
 import de.raindancer.modules.fishing.model.FisherProfile;
@@ -52,7 +54,7 @@ public final class SkinRule implements IFishingRule {
         if (skin.water() != null) {
             return "Catch every fish of the " + skin.water().title() + ".";
         }
-        return "Only from a " + skin.chest().chestName() + ", as a token.";
+        return "Only from a " + Tiers.chestName(skin.chest()) + ", as a token.";
     }
 
     @Override

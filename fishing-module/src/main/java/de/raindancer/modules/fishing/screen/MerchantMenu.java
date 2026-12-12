@@ -55,7 +55,7 @@ public final class MerchantMenu extends Menu implements IFishingScreen {
         for (int n = 0; n < wanted.size(); n++) {
             FishKind kind = wanted.get(n);
             band(MenuLayout.RULES, 2 + n * 2, Icons.showing(services.forge().fish(kind, 1),
-                    "<" + kind.tier().hex() + ">" + kind.name(), List.of(
+                    kind.tier().tag() + kind.name(), List.of(
                             "<gold>Wanted today",
                             "<gray>Pays <white>" + money(merchant.price(kind, null)) + "</white> each",
                             "<gray>Bites in: <white>" + kind.where())));

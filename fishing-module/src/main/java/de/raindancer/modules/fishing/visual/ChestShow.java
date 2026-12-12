@@ -1,7 +1,9 @@
 package de.raindancer.modules.fishing.visual;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.core.platform.util.Scheduling;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.store.FishingPack;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Color;
@@ -74,11 +76,11 @@ public final class ChestShow {
      * @param yaw   radians about the vertical: which way its front looks
      * @param items what comes out, in order
      */
-    public static void play(Plugin plugin, Location at, float yaw, Tier tier, List<ItemStack> items, Moments moments) {
+    public static void play(Plugin plugin, Location at, float yaw, Rarity tier, List<ItemStack> items, Moments moments) {
         World world = at.getWorld();
         Location centre = at.clone().add(0.5, 0.5, 0.5);
-        ItemDisplay base = part(world, centre, FishingPack.chestModel(tier.chest(), "base"), tier);
-        ItemDisplay lid = part(world, centre, FishingPack.chestModel(tier.chest(), "lid"), tier);
+        ItemDisplay base = part(world, centre, FishingPack.chestModel(Tiers.chestId(tier), "base"), tier);
+        ItemDisplay lid = part(world, centre, FishingPack.chestModel(Tiers.chestId(tier), "lid"), tier);
         pose(base, lid, yaw, 1f, 0f, 0f, 0f, 0);
         Color colour = Color.fromRGB(tier.colour());
         int revealStart = SHAKE_UNTIL + OPEN_FOR;
@@ -134,7 +136,7 @@ public final class ChestShow {
                     } else if (phase >= RISE && (phase - RISE) % TURN_STEP == 0) {
                         int step = (phase - RISE) / TURN_STEP + 1;
                         move(showing[0], HIGH, TURN * step, 0.75f, TURN_STEP);
-                        if (step == 1 && tier.atLeast(Tier.EPIC)) {
+                        if (step == 1 && tier.atLeast(Rarity.EPIC)) {
                             world.spawnParticle(Particle.END_ROD, centre.clone().add(0, HIGH, 0), 6,
                                     0.25, 0.25, 0.25, 0.02);
                         }
@@ -173,12 +175,12 @@ public final class ChestShow {
         }
     }
 
-    private static ItemDisplay part(World world, Location centre, String model, Tier tier) {
+    private static ItemDisplay part(World world, Location centre, String model, Rarity tier) {
         return world.spawn(centre, ItemDisplay.class, display -> {
             display.setPersistent(false);
             display.setItemStack(Looks.wearing(model));
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-            if (tier.atLeast(Tier.EPIC)) {
+            if (tier.atLeast(Rarity.EPIC)) {
                 display.setBrightness(new Display.Brightness(15, 15));
             }
         });
@@ -208,17 +210,17 @@ public final class ChestShow {
         lid.setTransformation(top);
     }
 
-    private static void burst(World world, Location centre, Tier tier, Color colour) {
+    private static void burst(World world, Location centre, Rarity tier, Color colour) {
         Location mouth = centre.clone().add(0, 0.6, 0);
         world.spawnParticle(Particle.DUST, mouth, 40, 0.4, 0.4, 0.4, new Particle.DustOptions(colour, 2.0f));
         world.spawnParticle(Particle.CLOUD, mouth, 8, 0.3, 0.2, 0.3, 0.02);
-        if (tier.atLeast(Tier.RARE)) {
+        if (tier.atLeast(Rarity.RARE)) {
             world.spawnParticle(Particle.END_ROD, mouth, 12 + 6 * tier.ordinal(), 0.2, 0.6, 0.2, 0.08);
         }
-        if (tier.atLeast(Tier.LEGENDARY)) {
+        if (tier.atLeast(Rarity.LEGENDARY)) {
             world.spawnParticle(Particle.FIREWORK, mouth, 30, 0.3, 0.8, 0.3, 0.12);
         }
-        if (tier == Tier.MYTHIC) {
+        if (tier == Rarity.MYTHIC) {
             world.spawnParticle(Particle.REVERSE_PORTAL, mouth, 80, 0.6, 1.2, 0.6, 0.05);
             world.strikeLightningEffect(centre.clone().add(0, -0.5, 0));
         }

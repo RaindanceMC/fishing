@@ -1,8 +1,10 @@
 package de.raindancer.modules.fishing.listener;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.core.ui.effect.Cues;
 import de.raindancer.modules.fishing.FishingServices;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.util.PermissionNodes;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -37,12 +39,12 @@ public final class ChestListener implements IFishingListener {
     /** A sea chest from before 0.1.1 is still a chest underneath and is placed by the game itself. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
-        Tier tier = services.forge().chestOf(event.getItemInHand()).orElse(null);
+        Rarity tier = services.forge().chestOf(event.getItemInHand()).orElse(null);
         if (tier == null || event.getBlockPlaced().getType() != Material.CHEST) {
             return;
         }
         services.seaChests().placed(event.getBlockPlaced(), event.getPlayer().getUniqueId(), tier);
-        services.messages().send(event.getPlayer(), "fishing.chest.placed", "chest", tier.chestName());
+        services.messages().send(event.getPlayer(), "fishing.chest.placed", "chest", Tiers.chestName(tier));
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -67,7 +69,7 @@ public final class ChestListener implements IFishingListener {
             }
             return;
         }
-        Tier held = services.forge().chestOf(event.getItem()).orElse(null);
+        Rarity held = services.forge().chestOf(event.getItem()).orElse(null);
         if (held == null) {
             return;
         }
@@ -85,7 +87,7 @@ public final class ChestListener implements IFishingListener {
      * not into anybody, and only where a {@link BlockPlaceEvent} for it is let through — claims decide as for any
      * block. Its front faces the player.
      */
-    private void setDown(Player player, Block clicked, BlockFace face, Tier tier, ItemStack item) {
+    private void setDown(Player player, Block clicked, BlockFace face, Rarity tier, ItemStack item) {
         Block target = clicked.isReplaceable() ? clicked : clicked.getRelative(face);
         if (!target.isReplaceable() || target.isLiquid() && target.getType() == Material.LAVA
                 || !target.getWorld().getNearbyEntities(BoundingBox.of(target),
@@ -103,7 +105,7 @@ public final class ChestListener implements IFishingListener {
         }
         player.swingMainHand();
         services.effects().play(player.getUniqueId(), Cues.CLICK);
-        services.messages().send(player, "fishing.chest.placed", "chest", tier.chestName());
+        services.messages().send(player, "fishing.chest.placed", "chest", Tiers.chestName(tier));
     }
 
     @EventHandler

@@ -1,9 +1,11 @@
 package de.raindancer.modules.fishing.store;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.core.data.store.KeyedDocument;
 import de.raindancer.core.data.store.YamlStore;
 import de.raindancer.modules.fishing.model.FisherProfile;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.nio.file.Path;
@@ -182,11 +184,11 @@ public final class ProfileStore {
                 caught.put(key, caughtSection.getInt(key));
             }
         }
-        Map<Tier, Integer> chests = new EnumMap<>(Tier.class);
+        Map<Rarity, Integer> chests = new EnumMap<>(Rarity.class);
         ConfigurationSection chestSection = entry.getConfigurationSection("chests");
         if (chestSection != null) {
             for (String key : chestSection.getKeys(false)) {
-                Tier.parse(key).ifPresent(tier -> chests.put(tier, chestSection.getInt(key)));
+                Tiers.parse(key).ifPresent(tier -> chests.put(tier, chestSection.getInt(key)));
             }
         }
         java.util.Set<de.raindancer.modules.fishing.model.RodTier> rods = new java.util.HashSet<>();

@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.model;
 
+import de.raindancer.core.content.Rarity;
+
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -22,7 +24,7 @@ import java.util.Set;
  * @param variants   the mutations they have found, as {@code fish:mutation}
  */
 public record FisherProfile(long experience, long spent, Map<String, Integer> nodes, Map<String, Integer> caught,
-                            Map<Tier, Integer> chests, Set<RodTier> rods,
+                            Map<Rarity, Integer> chests, Set<RodTier> rods,
                             Map<String, Double> heaviest, Set<RodSkin> skins, boolean freeUnlearn, int voidDry,
                             Set<String> variants) {
 
@@ -30,24 +32,24 @@ public record FisherProfile(long experience, long spent, Map<String, Integer> no
             Set.of(), false, 0, Set.of());
 
     public FisherProfile(long experience, long spent, Map<String, Integer> nodes, Map<String, Integer> caught,
-                         Map<Tier, Integer> chests, Set<RodTier> rods, Map<String, Double> heaviest,
+                         Map<Rarity, Integer> chests, Set<RodTier> rods, Map<String, Double> heaviest,
                          Set<RodSkin> skins, boolean freeUnlearn, int voidDry) {
         this(experience, spent, nodes, caught, chests, rods, heaviest, skins, freeUnlearn, voidDry, Set.of());
     }
 
     public FisherProfile(long experience, long spent, Map<String, Integer> nodes, Map<String, Integer> caught,
-                         Map<Tier, Integer> chests, Set<RodTier> rods, Map<String, Double> heaviest,
+                         Map<Rarity, Integer> chests, Set<RodTier> rods, Map<String, Double> heaviest,
                          Set<RodSkin> skins, boolean freeUnlearn) {
         this(experience, spent, nodes, caught, chests, rods, heaviest, skins, freeUnlearn, 0);
     }
 
     public FisherProfile(long experience, long spent, Map<String, Integer> nodes, Map<String, Integer> caught,
-                         Map<Tier, Integer> chests, Set<RodTier> rods, Map<String, Double> heaviest) {
+                         Map<Rarity, Integer> chests, Set<RodTier> rods, Map<String, Double> heaviest) {
         this(experience, spent, nodes, caught, chests, rods, heaviest, Set.of(), false);
     }
 
     public FisherProfile(long experience, long spent, Map<String, Integer> nodes, Map<String, Integer> caught,
-                         Map<Tier, Integer> chests, Set<RodTier> rods, Map<String, Double> heaviest,
+                         Map<Rarity, Integer> chests, Set<RodTier> rods, Map<String, Double> heaviest,
                          Set<RodSkin> skins) {
         this(experience, spent, nodes, caught, chests, rods, heaviest, skins, false, 0);
     }
@@ -69,7 +71,7 @@ public record FisherProfile(long experience, long spent, Map<String, Integer> no
             }
         });
         caught = Map.copyOf(counted);
-        EnumMap<Tier, Integer> opened = new EnumMap<>(Tier.class);
+        EnumMap<Rarity, Integer> opened = new EnumMap<>(Rarity.class);
         chests.forEach((tier, count) -> {
             if (count != null && count > 0) {
                 opened.put(tier, count);
@@ -88,8 +90,8 @@ public record FisherProfile(long experience, long spent, Map<String, Integer> no
     }
 
     /** A catch of {@code amount} fish of {@code tier} over the void: a mythic pays the debt off, anything else adds. */
-    public FisherProfile withVoidCatch(Tier tier, int amount) {
-        return withVoidDry(tier == Tier.MYTHIC ? 0 : voidDry + Math.max(0, amount));
+    public FisherProfile withVoidCatch(Rarity tier, int amount) {
+        return withVoidDry(tier == Rarity.MYTHIC ? 0 : voidDry + Math.max(0, amount));
     }
 
     /** Fishing experience that can still be spent on rod upgrades. */
@@ -114,7 +116,7 @@ public record FisherProfile(long experience, long spent, Map<String, Integer> no
         return caught.values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    public int opened(Tier tier) {
+    public int opened(Rarity tier) {
         return chests.getOrDefault(tier, 0);
     }
 
@@ -168,8 +170,8 @@ public record FisherProfile(long experience, long spent, Map<String, Integer> no
         return new FisherProfile(experience, spent, nodes, caught, chests, changed, heaviest, skins, freeUnlearn, voidDry, variants);
     }
 
-    public FisherProfile withChestOpened(Tier tier) {
-        EnumMap<Tier, Integer> changed = new EnumMap<>(Tier.class);
+    public FisherProfile withChestOpened(Rarity tier) {
+        EnumMap<Rarity, Integer> changed = new EnumMap<>(Rarity.class);
         changed.putAll(chests);
         changed.merge(tier, 1, Integer::sum);
         return new FisherProfile(experience, spent, nodes, caught, changed, rods, heaviest, skins, freeUnlearn, voidDry, variants);

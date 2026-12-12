@@ -1,7 +1,7 @@
 package de.raindancer.modules.fishing.rules;
 
 import de.raindancer.modules.fishing.model.FishKind;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 
 import java.util.Locale;
 import java.util.Random;
@@ -36,15 +36,15 @@ public final class WeightRule implements IFishingRule {
     /** What everybody hears of a catch: a rare-or-better whopper as a whopper, and every mythic fish. */
     public enum Telling { NOBODY, WHOPPER, MYTHIC }
 
-    public boolean worthTelling(Tier tier, Weighing weighing) {
+    public boolean worthTelling(Rarity tier, Weighing weighing) {
         return telling(tier, weighing) != Telling.NOBODY;
     }
 
-    public Telling telling(Tier tier, Weighing weighing) {
-        if (weighing.whopper() && tier.atLeast(Tier.RARE)) {
+    public Telling telling(Rarity tier, Weighing weighing) {
+        if (weighing.whopper() && tier.atLeast(Rarity.RARE)) {
             return Telling.WHOPPER;
         }
-        return tier == Tier.MYTHIC ? Telling.MYTHIC : Telling.NOBODY;
+        return tier == Rarity.MYTHIC ? Telling.MYTHIC : Telling.NOBODY;
     }
 
     public static String format(double kilos) {

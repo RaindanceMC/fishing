@@ -56,7 +56,7 @@ public final class RodsMenu extends Menu implements IFishingScreen {
             Optional<RodTierRule.Refusal> refusal = rule.refusal(profile, rod);
             boolean unlocked = profile.hasUnlocked(rod);
             List<String> lore = new ArrayList<>();
-            lore.add("<" + rod.tier().hex() + ">" + rod.tier().title() + " rod");
+            lore.add(rod.tier().tag() + rod.tier().title() + " rod");
             lore.add("<gray>Fish bite <white>" + rod.waitPercent() + "%</white> sooner, sea chests <white>+"
                     + (rod.chestPermille() / 10.0) + "%");
             if (rod.rarePercent() > 0 || rod.doublePermille() > 0) {
@@ -76,7 +76,7 @@ public final class RodsMenu extends Menu implements IFishingScreen {
                 lore.add("<yellow>Click to unlock it.");
             }
             ItemStack icon = Icons.showing(services.forge().rod(rod),
-                    "<" + rod.tier().hex() + ">" + rod.title() + (unlocked ? " <green>✔" : ""), lore);
+                    rod.tier().tag() + rod.title() + (unlocked ? " <green>✔" : ""), lore);
             String reason = refusal.map(why -> switch (why) {
                 case ALREADY -> "Unlocked already. Craft it.";
                 case PREVIOUS_FIRST -> "Unlock the " + previous.title() + " first.";

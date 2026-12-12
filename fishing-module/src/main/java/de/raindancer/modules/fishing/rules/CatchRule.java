@@ -11,7 +11,7 @@ import de.raindancer.modules.fishing.model.RodPart;
 import de.raindancer.modules.fishing.model.Perk;
 import de.raindancer.modules.fishing.model.FishingTree;
 import de.raindancer.modules.fishing.model.Perks;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 
 import java.util.EnumMap;
@@ -32,9 +32,9 @@ import java.util.Random;
 public final class CatchRule implements IFishingRule {
 
     /** Out of 1000: how often each tier bites before anything leans on the odds. */
-    private static final Map<Tier, Integer> WEIGHTS = new EnumMap<>(Map.of(
-            Tier.COMMON, 600, Tier.UNCOMMON, 250, Tier.RARE, 100, Tier.EPIC, 40,
-            Tier.LEGENDARY, 9, Tier.MYTHIC, 1));
+    private static final Map<Rarity, Integer> WEIGHTS = new EnumMap<>(Map.of(
+            Rarity.COMMON, 600, Rarity.UNCOMMON, 250, Rarity.RARE, 100, Rarity.EPIC, 40,
+            Rarity.LEGENDARY, 9, Rarity.MYTHIC, 1));
 
     /**
      * One cast.
@@ -50,7 +50,7 @@ public final class CatchRule implements IFishingRule {
      * @param biome              the biome the hook is in ({@code minecraft:crimson_forest}), or null for anywhere
      */
     public record Cast(Water water, Rod rod, FisherProfile profile, boolean inSpot, int chestPermille,
-                       int spotChestPermille, boolean vanillaWasFish, Tier spotTier, Bait bait, String biome) {
+                       int spotChestPermille, boolean vanillaWasFish, Rarity spotTier, Bait bait, String biome) {
 
         public Cast(Water water, Rod rod, FisherProfile profile, boolean inSpot, int chestPermille,
                     int spotChestPermille, boolean vanillaWasFish) {
@@ -58,7 +58,7 @@ public final class CatchRule implements IFishingRule {
         }
 
         public Cast(Water water, Rod rod, FisherProfile profile, boolean inSpot, int chestPermille,
-                    int spotChestPermille, boolean vanillaWasFish, Tier spotTier, Bait bait) {
+                    int spotChestPermille, boolean vanillaWasFish, Rarity spotTier, Bait bait) {
             this(water, rod, profile, inSpot, chestPermille, spotChestPermille, vanillaWasFish, spotTier, bait, null);
         }
     }
@@ -81,8 +81,8 @@ public final class CatchRule implements IFishingRule {
 
     public Catch roll(Cast cast, Random random) {
         if (random.nextInt(1000) < chestPermille(cast)) {
-            List<Tier> band = chestBand(cast.water(), cast.spotTier());
-            Tier tier = pickTier(band, cast, random);
+            List<Rarity> band = chestBand(cast.water(), cast.spotTier());
+            Rarity tier = pickTier(band, cast, random);
             int at = band.indexOf(tier);
             if (at + 1 < band.size() && random.nextDouble() * 100 < perks(cast).get(Perk.CHEST_UP)) {
                 tier = band.get(at + 1);
@@ -92,11 +92,11 @@ public final class CatchRule implements IFishingRule {
         if (!cast.vanillaWasFish() && !cast.water().needsSpecialLine()) {
             return new Catch.Vanilla();
         }
-        List<Tier> present = capped(catalog.tiersIn(cast.water(), cast.biome()), cast.spotTier());
+        List<Rarity> present = capped(catalog.tiersIn(cast.water(), cast.biome()), cast.spotTier());
         if (present.isEmpty()) {
             return new Catch.Vanilla();
         }
-        Tier tier = pickTier(present, cast, random);
+        Rarity tier = pickTier(present, cast, random);
         List<FishKind> kinds = catalog.in(cast.water(), cast.biome(), tier);
         FishKind kind = pickKind(kinds, cast, random);
         int amount = random.nextInt(1000) < doublePermille(cast) ? 2 : 1;
@@ -128,13 +128,13 @@ public final class CatchRule implements IFishingRule {
     }
 
     /** Which sea chests can bite in a water, lowest first. */
-    public List<Tier> chestBand(Water water) {
+    public List<Rarity> chestBand(Water water) {
         return switch (water) {
-            case RIVER, FROZEN -> List.of(Tier.COMMON, Tier.UNCOMMON, Tier.RARE);
-            case SWAMP, CAVE -> List.of(Tier.COMMON, Tier.UNCOMMON, Tier.RARE, Tier.EPIC);
-            case OCEAN, WARM_OCEAN -> List.of(Tier.COMMON, Tier.UNCOMMON, Tier.RARE, Tier.EPIC, Tier.LEGENDARY);
-            case LAVA -> List.of(Tier.UNCOMMON, Tier.RARE, Tier.EPIC);
-            case VOID -> List.of(Tier.RARE, Tier.EPIC, Tier.LEGENDARY, Tier.MYTHIC);
+            case RIVER, FROZEN -> List.of(Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE);
+            case SWAMP, CAVE -> List.of(Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC);
+            case OCEAN, WARM_OCEAN -> List.of(Rarity.COMMON, Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY);
+            case LAVA -> List.of(Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC);
+            case VOID -> List.of(Rarity.RARE, Rarity.EPIC, Rarity.LEGENDARY, Rarity.MYTHIC);
         };
     }
 
@@ -142,18 +142,18 @@ public final class CatchRule implements IFishingRule {
      * Which sea chests can bite at a fixed spot of {@code spotTier} in a water: from the water's lowest up to the
      * spot's tier, past what the water alone gives up — but a Void chest only ever over the void.
      */
-    public List<Tier> chestBand(Water water, Tier spotTier) {
-        List<Tier> band = chestBand(water);
+    public List<Rarity> chestBand(Water water, Rarity spotTier) {
+        List<Rarity> band = chestBand(water);
         if (spotTier == null) {
             return band;
         }
-        Tier low = band.getFirst();
-        Tier top = water == Water.VOID || spotTier != Tier.MYTHIC ? spotTier : Tier.LEGENDARY;
+        Rarity low = band.getFirst();
+        Rarity top = water == Water.VOID || spotTier != Rarity.MYTHIC ? spotTier : Rarity.LEGENDARY;
         if (!top.atLeast(low)) {
             top = low;
         }
-        List<Tier> spanned = new java.util.ArrayList<>();
-        for (Tier tier : Tier.values()) {
+        List<Rarity> spanned = new java.util.ArrayList<>();
+        for (Rarity tier : Rarity.values()) {
             if (tier.atLeast(low) && top.atLeast(tier)) {
                 spanned.add(tier);
             }
@@ -162,17 +162,17 @@ public final class CatchRule implements IFishingRule {
     }
 
     /** The tiers present, none above a fixed spot's; the lowest is kept when the spot is below all of them. */
-    private static List<Tier> capped(List<Tier> present, Tier spotTier) {
+    private static List<Rarity> capped(List<Rarity> present, Rarity spotTier) {
         if (spotTier == null || present.isEmpty()) {
             return present;
         }
-        List<Tier> kept = present.stream().filter(spotTier::atLeast).toList();
+        List<Rarity> kept = present.stream().filter(spotTier::atLeast).toList();
         return kept.isEmpty() ? List.of(present.getFirst()) : kept;
     }
 
     /** The best sea chest a spot in this water can give up — what its hologram promises. */
-    public Tier bestChest(Water water) {
-        List<Tier> band = chestBand(water);
+    public Rarity bestChest(Water water) {
+        List<Rarity> band = chestBand(water);
         return band.getLast();
     }
 
@@ -208,7 +208,7 @@ public final class CatchRule implements IFishingRule {
         return kinds.getLast();
     }
 
-    private Tier pickTier(List<Tier> allowed, Cast cast, Random random) {
+    private Rarity pickTier(List<Rarity> allowed, Cast cast, Random random) {
         Perks perks = perks(cast);
         boolean hot = cast.water() == Water.LAVA || cast.water() == Water.VOID;
         double instinct = Math.max(0.1, 1.0 + (perks.get(Perk.RARE) + (cast.inSpot() ? perks.get(Perk.SPOT_RARE) : 0)
@@ -216,21 +216,21 @@ public final class CatchRule implements IFishingRule {
         double total = 0;
         double[] weights = new double[allowed.size()];
         for (int n = 0; n < allowed.size(); n++) {
-            Tier tier = allowed.get(n);
+            Rarity tier = allowed.get(n);
             double weight = WEIGHTS.get(tier);
-            if (tier.atLeast(Tier.RARE)) {
+            if (tier.atLeast(Rarity.RARE)) {
                 weight *= instinct;
             }
-            if (tier.atLeast(Tier.EPIC)) {
+            if (tier.atLeast(Rarity.EPIC)) {
                 weight *= perks.more(Perk.EPIC);
             }
-            if (tier.atLeast(Tier.LEGENDARY)) {
+            if (tier.atLeast(Rarity.LEGENDARY)) {
                 weight *= perks.more(Perk.LEGEND);
             }
-            if (tier == Tier.MYTHIC) {
+            if (tier == Rarity.MYTHIC) {
                 weight *= perks.more(Perk.MYTHIC) * debtFactor(cast.profile().voidDry());
             }
-            if (cast.inSpot() && tier.atLeast(Tier.UNCOMMON)) {
+            if (cast.inSpot() && tier.atLeast(Rarity.UNCOMMON)) {
                 weight *= 1.5;
             }
             if (cast.bait() != null) {

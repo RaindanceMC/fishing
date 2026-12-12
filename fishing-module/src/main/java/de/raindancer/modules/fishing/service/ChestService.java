@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.service;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.core.platform.util.Cooldowns;
 import de.raindancer.core.platform.util.Scheduling;
 import de.raindancer.core.social.economy.Cash;
@@ -11,7 +13,7 @@ import de.raindancer.core.ui.effect.Effects;
 import de.raindancer.core.ui.messages.Messages;
 import de.raindancer.modules.fishing.FishingSettings;
 import de.raindancer.modules.fishing.model.Reward;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.rules.ChestLootRule;
 import de.raindancer.modules.fishing.visual.ChestShow;
 import org.bukkit.Location;
@@ -81,7 +83,7 @@ public final class ChestService implements IFishingService {
 
     /** Opens the sea chest at {@code block}; call on the player's (and the block's) thread. */
     public void open(Player player, Block block) {
-        Tier tier = blocks.tierOf(block).orElse(null);
+        Rarity tier = blocks.tierOf(block).orElse(null);
         if (tier == null || opening.contains(block.getLocation())) {
             return;
         }
@@ -120,7 +122,7 @@ public final class ChestService implements IFishingService {
         Scheduling.async(plugin, () -> {
             EconomyResult paid = Fees.pay(opener, Money.of(base), "Sea chest", SOURCE);
             List<ItemStack> cash = paid.succeeded()
-                    ? Cash.takeOut(opener, paid.amount(), MOST_COINS, tier.chestName()).join() : List.of();
+                    ? Cash.takeOut(opener, paid.amount(), MOST_COINS, Tiers.chestName(tier)).join() : List.of();
             Money onBalance = paid.succeeded() && cash.isEmpty() ? paid.amount() : Money.ZERO;
             Scheduling.region(plugin, at, () -> {
                 opening.remove(at);
@@ -136,7 +138,7 @@ public final class ChestService implements IFishingService {
         });
     }
 
-    private void show(Block block, Tier tier, List<ItemStack> items, UUID opener, Money onBalance) {
+    private void show(Block block, Rarity tier, List<ItemStack> items, UUID opener, Money onBalance) {
         float yaw = blocks.yawOf(block);
         Location at = block.getLocation();
         blocks.takeAway(block);
@@ -148,7 +150,7 @@ public final class ChestService implements IFishingService {
                 if (online == null) {
                     return;
                 }
-                effects.play(opener, tier.atLeast(Tier.LEGENDARY) ? Cues.MAGIC : Cues.REWARD);
+                effects.play(opener, tier.atLeast(Rarity.LEGENDARY) ? Cues.MAGIC : Cues.REWARD);
                 if (onBalance.isPositive()) {
                     // no coins to be had here (no cash in this economy): the money went onto the balance
                     Scheduling.entity(plugin, online, () -> messages.send(online, "fishing.chest.money",
@@ -168,7 +170,7 @@ public final class ChestService implements IFishingService {
                 if (online != null) {
                     Scheduling.entity(plugin, online, () -> {
                         profiles.openedChest(online, tier);
-                        messages.send(online, "fishing.chest.opened", "chest", tier.chestName(),
+                        messages.send(online, "fishing.chest.opened", "chest", Tiers.chestName(tier),
                                 "count", String.valueOf(items.size()));
                     });
                 }
@@ -178,7 +180,7 @@ public final class ChestService implements IFishingService {
 
     /** The owner takes a placed chest back into their bag (sneaking, left click). */
     public void pickUp(Player player, Block block) {
-        Tier tier = blocks.tierOf(block).orElse(null);
+        Rarity tier = blocks.tierOf(block).orElse(null);
         if (tier == null) {
             return;
         }

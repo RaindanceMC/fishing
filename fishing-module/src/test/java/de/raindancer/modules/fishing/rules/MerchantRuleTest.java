@@ -3,7 +3,7 @@ package de.raindancer.modules.fishing.rules;
 import de.raindancer.modules.fishing.model.Catalog;
 import de.raindancer.modules.fishing.model.FishKind;
 import de.raindancer.modules.fishing.model.Mutation;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.store.CatalogReader;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,7 @@ class MerchantRuleTest {
     @DisplayName("the merchant wants one uncommon, one rare and one epic fish a day, the same all day")
     void wantedOfTheDay() {
         List<FishKind> wanted = rule.wanted(DAY);
-        assertThat(wanted).extracting(FishKind::tier).containsExactly(Tier.UNCOMMON, Tier.RARE, Tier.EPIC);
+        assertThat(wanted).extracting(FishKind::tier).containsExactly(Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC);
         assertThat(rule.wanted(DAY)).isEqualTo(wanted);
     }
 
@@ -45,11 +45,11 @@ class MerchantRuleTest {
     void pricing() {
         long base = 100;
         FishKind wanted = rule.wanted(DAY).getFirst();
-        FishKind other = CATALOG.ofTier(Tier.UNCOMMON).stream().filter(kind -> !kind.equals(wanted)).findFirst()
+        FishKind other = CATALOG.ofTier(Rarity.UNCOMMON).stream().filter(kind -> !kind.equals(wanted)).findFirst()
                 .orElseThrow();
-        assertThat(rule.price(other, null, DAY, base)).isEqualTo(prices.fish(Tier.UNCOMMON, base));
-        assertThat(rule.price(wanted, null, DAY, base)).isEqualTo(prices.fish(Tier.UNCOMMON, base) * 2);
+        assertThat(rule.price(other, null, DAY, base)).isEqualTo(prices.fish(Rarity.UNCOMMON, base));
+        assertThat(rule.price(wanted, null, DAY, base)).isEqualTo(prices.fish(Rarity.UNCOMMON, base) * 2);
         assertThat(rule.price(other, Mutation.GOLDEN, DAY, base))
-                .isEqualTo(prices.fish(Tier.UNCOMMON, base) * Mutation.GOLDEN.priceFactor());
+                .isEqualTo(prices.fish(Rarity.UNCOMMON, base) * Mutation.GOLDEN.priceFactor());
     }
 }

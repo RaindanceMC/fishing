@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.store;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -8,7 +10,7 @@ import de.raindancer.modules.fishing.model.Catalog;
 import de.raindancer.modules.fishing.model.Dish;
 import de.raindancer.modules.fishing.model.Duo;
 import de.raindancer.modules.fishing.model.FishKind;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 
 import java.io.IOException;
@@ -106,8 +108,8 @@ public final class CatalogReader {
         return duos;
     }
 
-    private static Tier tier(JsonObject entry) {
-        return Tier.parse(entry.get("tier").getAsString()).orElseThrow(() ->
+    private static Rarity tier(JsonObject entry) {
+        return Tiers.parse(entry.get("tier").getAsString()).orElseThrow(() ->
                 new IllegalArgumentException(entry.get("id").getAsString() + ": no tier "
                         + entry.get("tier").getAsString()));
     }

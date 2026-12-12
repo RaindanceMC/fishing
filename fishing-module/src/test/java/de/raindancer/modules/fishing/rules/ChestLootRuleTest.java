@@ -1,7 +1,7 @@
 package de.raindancer.modules.fishing.rules;
 
 import de.raindancer.modules.fishing.model.Reward;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.store.CatalogReader;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,7 +15,7 @@ class ChestLootRuleTest {
 
     private final ChestLootRule rule = new ChestLootRule(CatalogReader.shipped());
 
-    private double averageMoney(Tier tier) {
+    private double averageMoney(Rarity tier) {
         Random random = new Random(2);
         long total = 0;
         for (int n = 0; n < 500; n++) {
@@ -29,7 +29,7 @@ class ChestLootRuleTest {
     @DisplayName("a better chest pays better, every tier over the one below")
     void betterChestsPayMore() {
         double previous = 0;
-        for (Tier tier : Tier.values()) {
+        for (Rarity tier : Rarity.values()) {
             double average = averageMoney(tier);
             assertThat(average).as(tier.name()).isGreaterThan(previous);
             previous = average;
@@ -40,7 +40,7 @@ class ChestLootRuleTest {
     @DisplayName("every chest holds money, at least one fish no better than itself, and nothing empty")
     void everyChestIsWorthOpening() {
         Random random = new Random(4);
-        for (Tier tier : Tier.values()) {
+        for (Rarity tier : Rarity.values()) {
             for (int n = 0; n < 200; n++) {
                 List<Reward> rewards = rule.open(tier, 100, random);
                 assertThat(rewards).anyMatch(Reward.Money.class::isInstance);
@@ -67,10 +67,10 @@ class ChestLootRuleTest {
     @Test
     @DisplayName("more things come out of a better chest")
     void betterChestsHoldMore() {
-        assertThat(rule.rolls(Tier.MYTHIC)).isGreaterThan(rule.rolls(Tier.COMMON));
+        assertThat(rule.rolls(Rarity.MYTHIC)).isGreaterThan(rule.rolls(Rarity.COMMON));
     }
 
-    private double booksPerChest(Tier tier) {
+    private double booksPerChest(Rarity tier) {
         Random random = new Random(12);
         long books = 0;
         for (int n = 0; n < 4000; n++) {
@@ -82,17 +82,17 @@ class ChestLootRuleTest {
     @Test
     @DisplayName("Abyss, Leviathan and Void chests hold more enchanted books than the rest of their pool gives: the better chests' extra prize")
     void booksInTheBetterChests() {
-        assertThat(booksPerChest(Tier.EPIC)).isGreaterThan(1.4);
-        assertThat(booksPerChest(Tier.LEGENDARY)).isGreaterThan(1.75);
-        assertThat(booksPerChest(Tier.MYTHIC)).isGreaterThan(1.55);
-        assertThat(booksPerChest(Tier.RARE)).as("the plainer chests are left as they were").isLessThan(0.8);
+        assertThat(booksPerChest(Rarity.EPIC)).isGreaterThan(1.4);
+        assertThat(booksPerChest(Rarity.LEGENDARY)).isGreaterThan(1.75);
+        assertThat(booksPerChest(Rarity.MYTHIC)).isGreaterThan(1.55);
+        assertThat(booksPerChest(Rarity.RARE)).as("the plainer chests are left as they were").isLessThan(0.8);
     }
 
     @Test
     @DisplayName("a skin token comes only out of its own chest tier, now and then")
     void skinTokens() {
         Random random = new Random(11);
-        for (Tier tier : Tier.values()) {
+        for (Rarity tier : Rarity.values()) {
             int tokens = 0;
             for (int n = 0; n < 4000; n++) {
                 for (Reward reward : rule.open(tier, 100, random)) {
@@ -121,7 +121,7 @@ class ChestLootRuleTest {
     @DisplayName("an Abyss chest or better always holds diamonds or netherite, and never the cheap stuff of the low chests")
     void bigChestsAreBig() {
         Random random = new Random(21);
-        for (Tier tier : List.of(Tier.EPIC, Tier.LEGENDARY, Tier.MYTHIC)) {
+        for (Rarity tier : List.of(Rarity.EPIC, Rarity.LEGENDARY, Rarity.MYTHIC)) {
             for (int n = 0; n < 500; n++) {
                 List<Reward> rewards = rule.open(tier, 100, random);
                 assertThat(rewards).as(tier + " " + rewards).anyMatch(reward -> reward instanceof Reward.Item item
@@ -144,9 +144,9 @@ class ChestLootRuleTest {
         double ingots = 0;
         double diamonds = 0;
         for (int n = 0; n < 1000; n++) {
-            List<Reward> mythic = rule.open(Tier.MYTHIC, 100, random);
+            List<Reward> mythic = rule.open(Rarity.MYTHIC, 100, random);
             ingots += count(mythic, "netherite_ingot");
-            List<Reward> legendary = rule.open(Tier.LEGENDARY, 100, random);
+            List<Reward> legendary = rule.open(Rarity.LEGENDARY, 100, random);
             diamonds += count(legendary, "diamond") + 9 * count(legendary, "diamond_block");
         }
         assertThat(ingots / 1000).isGreaterThanOrEqualTo(1.0);
@@ -163,8 +163,8 @@ class ChestLootRuleTest {
         long plain = 0;
         long rich = 0;
         for (int n = 0; n < 300; n++) {
-            plain += money(rule.open(Tier.RARE, 100, a));
-            rich += money(rule.open(Tier.RARE, 100, b, purse));
+            plain += money(rule.open(Rarity.RARE, 100, a));
+            rich += money(rule.open(Rarity.RARE, 100, b, purse));
         }
         assertThat((double) rich / plain).isCloseTo(1.24, org.assertj.core.data.Offset.offset(0.02));
 
@@ -185,7 +185,7 @@ class ChestLootRuleTest {
     @DisplayName("no chest, not even a Driftwood one, holds trash: string, lily pads, nuggets, iron, lapis, a few emeralds, experience bottles")
     void noTrash() {
         Random random = new Random(50);
-        for (Tier tier : Tier.values()) {
+        for (Rarity tier : Rarity.values()) {
             for (int n = 0; n < 1000; n++) {
                 assertThat(rule.open(tier, 100, random)).as(tier.name()).noneMatch(reward ->
                         reward instanceof Reward.Item item && TRASH.contains(item.material()));
@@ -197,7 +197,7 @@ class ChestLootRuleTest {
     @DisplayName("every chest tier can hold bait, of its own tier or below")
     void baitInChests() {
         Random random = new Random(51);
-        for (Tier tier : Tier.values()) {
+        for (Rarity tier : Rarity.values()) {
             boolean seen = false;
             for (int n = 0; n < 500 && !seen; n++) {
                 seen = rule.open(tier, 100, random).stream().anyMatch(Reward.Bait.class::isInstance);
@@ -206,7 +206,7 @@ class ChestLootRuleTest {
         }
     }
 
-    private int countOf(Class<? extends Reward> type, de.raindancer.modules.fishing.model.Perks perks, Tier tier,
+    private int countOf(Class<? extends Reward> type, de.raindancer.modules.fishing.model.Perks perks, Rarity tier,
                         long seed) {
         Random random = new Random(seed);
         int total = 0;
@@ -225,12 +225,12 @@ class ChestLootRuleTest {
     void newChestPerks() {
         var tree = de.raindancer.modules.fishing.model.FishingTree.shipped();
         var none = de.raindancer.modules.fishing.model.Perks.NONE;
-        assertThat(countOf(Reward.Skin.class, de.raindancer.modules.fishing.model.Perks.from(tree, java.util.Map.of("lucky_shine", 2)), Tier.EPIC, 60))
-                .isGreaterThan(countOf(Reward.Skin.class, none, Tier.EPIC, 60) * 13 / 10);
-        assertThat(countOf(Reward.Fish.class, de.raindancer.modules.fishing.model.Perks.from(tree, java.util.Map.of("deep_pockets", 2)), Tier.RARE, 61))
-                .isGreaterThan(countOf(Reward.Fish.class, none, Tier.RARE, 61) * 13 / 10);
-        assertThat(countOf(Reward.Bait.class, de.raindancer.modules.fishing.model.Perks.from(tree, java.util.Map.of("bait_box", 3)), Tier.EPIC, 62))
-                .isGreaterThan(countOf(Reward.Bait.class, none, Tier.EPIC, 62) + 1000);
+        assertThat(countOf(Reward.Skin.class, de.raindancer.modules.fishing.model.Perks.from(tree, java.util.Map.of("lucky_shine", 2)), Rarity.EPIC, 60))
+                .isGreaterThan(countOf(Reward.Skin.class, none, Rarity.EPIC, 60) * 13 / 10);
+        assertThat(countOf(Reward.Fish.class, de.raindancer.modules.fishing.model.Perks.from(tree, java.util.Map.of("deep_pockets", 2)), Rarity.RARE, 61))
+                .isGreaterThan(countOf(Reward.Fish.class, none, Rarity.RARE, 61) * 13 / 10);
+        assertThat(countOf(Reward.Bait.class, de.raindancer.modules.fishing.model.Perks.from(tree, java.util.Map.of("bait_box", 3)), Rarity.EPIC, 62))
+                .isGreaterThan(countOf(Reward.Bait.class, none, Rarity.EPIC, 62) + 1000);
     }
 
     private static long money(List<Reward> rewards) {

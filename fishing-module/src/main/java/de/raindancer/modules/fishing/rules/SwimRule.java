@@ -1,7 +1,7 @@
 package de.raindancer.modules.fishing.rules;
 
 import de.raindancer.modules.fishing.model.FishKind;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 
 import java.util.ArrayList;
 import java.util.HashSet;

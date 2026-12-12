@@ -2,7 +2,7 @@ package de.raindancer.modules.fishing.rules;
 
 import de.raindancer.modules.fishing.model.Catalog;
 import de.raindancer.modules.fishing.model.FishKind;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 import de.raindancer.modules.fishing.store.CatalogReader;
 import org.junit.jupiter.api.DisplayName;
@@ -23,7 +23,7 @@ class SwimRuleTest {
     private final SwimRule.Water tank = SwimRule.Water.of(List.of(new SwimRule.V3(0, 0, 0), new SwimRule.V3(1, 0, 0),
             new SwimRule.V3(2, 0, 0)));
 
-    private static FishKind kind(String id, Tier tier) {
+    private static FishKind kind(String id, Rarity tier) {
         return new FishKind(id, id, tier, Set.of(Water.RIVER), false);
     }
 
@@ -50,14 +50,14 @@ class SwimRuleTest {
     @Test
     @DisplayName("the rarer a predator, the more aggressive; a calm fish is not aggressive at all")
     void aggressionByTier() {
-        double common = rule.personality(kind("x", Tier.COMMON), SwimRule.Temper.AGGRESSIVE).aggression();
-        double mythic = rule.personality(kind("x", Tier.MYTHIC), SwimRule.Temper.AGGRESSIVE).aggression();
+        double common = rule.personality(kind("x", Rarity.COMMON), SwimRule.Temper.AGGRESSIVE).aggression();
+        double mythic = rule.personality(kind("x", Rarity.MYTHIC), SwimRule.Temper.AGGRESSIVE).aggression();
         assertThat(mythic).isGreaterThan(common);
-        assertThat(rule.personality(kind("x", Tier.MYTHIC), SwimRule.Temper.CALM).aggression()).isZero();
+        assertThat(rule.personality(kind("x", Rarity.MYTHIC), SwimRule.Temper.CALM).aggression()).isZero();
     }
 
     private SwimRule.Swimmer swimmer(int id, SwimRule.Temper temper, double x) {
-        return new SwimRule.Swimmer(id, "kind" + id, rule.personality(kind("k" + id, Tier.LEGENDARY), temper),
+        return new SwimRule.Swimmer(id, "kind" + id, rule.personality(kind("k" + id, Rarity.LEGENDARY), temper),
                 new SwimRule.V3(x, 0.05, 0));
     }
 
@@ -149,7 +149,7 @@ class SwimRuleTest {
     @DisplayName("fish of a schooling kind gather; a lone fish just wanders")
     void schools() {
         Random random = new Random(5);
-        SwimRule.Personality herring = rule.personality(kind("herring", Tier.COMMON), SwimRule.Temper.SCHOOLING);
+        SwimRule.Personality herring = rule.personality(kind("herring", Rarity.COMMON), SwimRule.Temper.SCHOOLING);
         List<SwimRule.Swimmer> fish = List.of(new SwimRule.Swimmer(1, "herring", herring, new SwimRule.V3(0, 0, 0)),
                 new SwimRule.Swimmer(2, "herring", herring, new SwimRule.V3(2, 0, 0)),
                 new SwimRule.Swimmer(3, "herring", herring, new SwimRule.V3(1, 0, 0.3)));
@@ -169,7 +169,7 @@ class SwimRuleTest {
     @DisplayName("a schooling fish is not tied to its school: now and then it swims off on its own, then comes back")
     void schoolingFishGoOffAlone() {
         Random random = new Random(6);
-        SwimRule.Personality herring = rule.personality(kind("herring", Tier.COMMON), SwimRule.Temper.SCHOOLING);
+        SwimRule.Personality herring = rule.personality(kind("herring", Rarity.COMMON), SwimRule.Temper.SCHOOLING);
         SwimRule.Swimmer leader = new SwimRule.Swimmer(1, "herring", herring, new SwimRule.V3(0, 0, 0));
         SwimRule.Swimmer follower = new SwimRule.Swimmer(2, "herring", herring, new SwimRule.V3(0.1, 0, 0));
         List<SwimRule.Swimmer> fish = List.of(leader, follower);

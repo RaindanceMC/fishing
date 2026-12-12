@@ -1,7 +1,7 @@
 package de.raindancer.modules.fishing.store;
 
 import de.raindancer.modules.fishing.model.FisherProfile;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,12 +34,12 @@ class ProfileStoreTest {
         FisherProfile profile = FisherProfile.NEW.withExperience(1234).withSpent(300)
                 .withNode("quick_bite", 3).withNode("patience", 1).withFreeUnlearn(true)
                 .withCatch("pebble_trout", 7).withCatch("astral_leviathan", 1)
-                .withChestOpened(Tier.MYTHIC).withChestOpened(Tier.MYTHIC).withChestOpened(Tier.COMMON)
+                .withChestOpened(Rarity.MYTHIC).withChestOpened(Rarity.MYTHIC).withChestOpened(Rarity.COMMON)
                 .withRod(de.raindancer.modules.fishing.model.RodTier.REEF)
                 .withRod(de.raindancer.modules.fishing.model.RodTier.VOID)
                 .withWeight("pebble_trout", 2.5).withWeight("pebble_trout", 1.0)
                 .withSkin(de.raindancer.modules.fishing.model.RodSkin.STARFALL)
-                .withVoidCatch(Tier.LEGENDARY, 4);
+                .withVoidCatch(Rarity.LEGENDARY, 4);
         YamlConfiguration yaml = new YamlConfiguration();
         ProfileStore.write(yaml, "fishers.someone", profile);
         YamlConfiguration reread = new YamlConfiguration();

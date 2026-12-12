@@ -1,8 +1,10 @@
 package de.raindancer.modules.fishing.service;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.modules.fishing.model.Catalog;
 import de.raindancer.modules.fishing.model.FishKind;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.RecipeChoice;
@@ -33,7 +35,7 @@ final class Ingredients {
             return new RecipeChoice.ExactChoice(fish);
         }
         if (ingredient.startsWith("any:")) {
-            Tier tier = Tier.parse(ingredient.substring(4)).orElse(null);
+            Rarity tier = Tiers.parse(ingredient.substring(4)).orElse(null);
             if (tier == null) {
                 return null;
             }

@@ -56,7 +56,7 @@ public final class RodMenu extends Menu implements IFishingScreen {
             about.add("<gray>Hold the rod you want to upgrade.");
         } else {
             about.add(rod.tier() == null ? "<gray>A plain fishing rod"
-                    : "<" + rod.tier().tier().hex() + ">" + rod.tier().title());
+                    : rod.tier().tier().tag() + rod.tier().title());
             about.add("<gray>Upgrades are written onto this rod.");
             enchantLine(about, rod, Rod.DEEP_BITE, "Deep Bite", "fish bite " + 7 * rod.enchant(Rod.DEEP_BITE)
                     + "% sooner");

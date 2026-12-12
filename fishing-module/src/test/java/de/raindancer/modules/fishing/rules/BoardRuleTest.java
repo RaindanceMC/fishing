@@ -1,7 +1,7 @@
 package de.raindancer.modules.fishing.rules;
 
 import de.raindancer.modules.fishing.model.FisherProfile;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -56,6 +56,6 @@ class BoardRuleTest {
         assertThat(own.kinds()).isEqualTo(2);
         assertThat(own.heaviestFish()).isEqualTo("astral_leviathan");
         assertThat(own.chests()).isZero();
-        assertThat(rule.own(FisherProfile.NEW.withChestOpened(Tier.MYTHIC), 32).chests()).isEqualTo(1);
+        assertThat(rule.own(FisherProfile.NEW.withChestOpened(Rarity.MYTHIC), 32).chests()).isEqualTo(1);
     }
 }

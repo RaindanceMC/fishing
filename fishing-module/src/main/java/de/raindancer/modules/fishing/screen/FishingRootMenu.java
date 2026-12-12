@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.screen;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.core.ui.menu.Icons;
 import de.raindancer.core.ui.menu.Menu;
 import de.raindancer.core.ui.menu.MenuLayout;
@@ -7,7 +9,7 @@ import de.raindancer.modules.fishing.FishingServices;
 import de.raindancer.modules.fishing.model.FisherProfile;
 import de.raindancer.modules.fishing.model.Rod;
 import de.raindancer.modules.fishing.model.RodPart;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.rules.LevelRule;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -63,10 +65,10 @@ public final class FishingRootMenu extends Menu implements IFishingScreen {
         chests.add("<gray>Fish landed: <white>" + profile.totalCaught());
         chests.add("<gray>Kinds found: <white>" + profile.caught().size() + "<gray> of <white>"
                 + services.catalog().fish().size());
-        for (Tier tier : Tier.values()) {
+        for (Rarity tier : Rarity.values()) {
             int opened = profile.opened(tier);
             if (opened > 0) {
-                chests.add("<" + tier.hex() + ">" + tier.chestName() + "s<gray>: <white>" + opened);
+                chests.add(tier.tag() + Tiers.chestName(tier) + "s<gray>: <white>" + opened);
             }
         }
         set(MenuLayout.HEADER_RIGHT, Icons.of(Material.CHEST, "<white>Your record", chests));

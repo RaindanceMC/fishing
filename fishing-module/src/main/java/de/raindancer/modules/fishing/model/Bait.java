@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.model;
 
+import de.raindancer.core.content.Rarity;
+
 import java.util.Locale;
 import java.util.Optional;
 
@@ -14,17 +16,17 @@ import java.util.Optional;
  * @param mythicFactor  weight of mythic alone
  */
 public enum Bait {
-    WRIGGLER("Wriggler Bait", Tier.COMMON, 0.65, 0, 1.0, 1.0, 1.0, "Fish bite a third sooner."),
-    SHIMMER("Shimmer Bait", Tier.UNCOMMON, 1.0, 0, 1.6, 1.0, 1.0, "Rare fish and better bite more often."),
-    GILDED("Gilded Bait", Tier.RARE, 1.0, 30, 1.0, 1.0, 1.0, "Sea chests bite far more often."),
-    ABYSS("Abyss Bait", Tier.EPIC, 0.9, 0, 1.0, 2.5, 1.0, "Epic catches and better bite more than twice as often."),
-    STARLURE("Starlure", Tier.LEGENDARY, 0.85, 10, 1.0, 1.0, 3.0,
+    WRIGGLER("Wriggler Bait", Rarity.COMMON, 0.65, 0, 1.0, 1.0, 1.0, "Fish bite a third sooner."),
+    SHIMMER("Shimmer Bait", Rarity.UNCOMMON, 1.0, 0, 1.6, 1.0, 1.0, "Rare fish and better bite more often."),
+    GILDED("Gilded Bait", Rarity.RARE, 1.0, 30, 1.0, 1.0, 1.0, "Sea chests bite far more often."),
+    ABYSS("Abyss Bait", Rarity.EPIC, 0.9, 0, 1.0, 2.5, 1.0, "Epic catches and better bite more than twice as often."),
+    STARLURE("Starlure", Rarity.LEGENDARY, 0.85, 10, 1.0, 1.0, 3.0,
             "Legendary and mythic catches bite three times as often."),
-    VOIDLURE("Voidlure", Tier.MYTHIC, 1.0, 0, 1.0, 1.0, 1.0, 4.0,
+    VOIDLURE("Voidlure", Rarity.MYTHIC, 1.0, 0, 1.0, 1.0, 1.0, 4.0,
             "Mythic catches bite four times as often.");
 
     private final String title;
-    private final Tier tier;
+    private final Rarity tier;
     private final double waitFactor;
     private final int chestPermille;
     private final double rareFactor;
@@ -33,7 +35,7 @@ public enum Bait {
     private final double mythicFactor;
     private final String promise;
 
-    Bait(String title, Tier tier, double waitFactor, int chestPermille, double rareFactor, double epicFactor,
+    Bait(String title, Rarity tier, double waitFactor, int chestPermille, double rareFactor, double epicFactor,
          double legendFactor, double mythicFactor, String promise) {
         this.title = title;
         this.tier = tier;
@@ -46,7 +48,7 @@ public enum Bait {
         this.promise = promise;
     }
 
-    Bait(String title, Tier tier, double waitFactor, int chestPermille, double rareFactor, double epicFactor,
+    Bait(String title, Rarity tier, double waitFactor, int chestPermille, double rareFactor, double epicFactor,
          double legendFactor, String promise) {
         this(title, tier, waitFactor, chestPermille, rareFactor, epicFactor, legendFactor, 1.0, promise);
     }
@@ -56,7 +58,7 @@ public enum Bait {
     }
 
     /** Its colour, and how hard it is to make. */
-    public Tier tier() {
+    public Rarity tier() {
         return tier;
     }
 
@@ -69,18 +71,18 @@ public enum Bait {
     }
 
     /** What a catch of this tier weighs on the odds with this bait on the hook. */
-    public double weight(Tier catchTier) {
+    public double weight(Rarity catchTier) {
         double weight = 1.0;
-        if (catchTier.atLeast(Tier.RARE)) {
+        if (catchTier.atLeast(Rarity.RARE)) {
             weight *= rareFactor;
         }
-        if (catchTier.atLeast(Tier.EPIC)) {
+        if (catchTier.atLeast(Rarity.EPIC)) {
             weight *= epicFactor;
         }
-        if (catchTier.atLeast(Tier.LEGENDARY)) {
+        if (catchTier.atLeast(Rarity.LEGENDARY)) {
             weight *= legendFactor;
         }
-        if (catchTier == Tier.MYTHIC) {
+        if (catchTier == Rarity.MYTHIC) {
             weight *= mythicFactor;
         }
         return weight;

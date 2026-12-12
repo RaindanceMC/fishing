@@ -1,8 +1,10 @@
 package de.raindancer.modules.fishing.service;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.core.platform.util.Scheduling;
 import de.raindancer.modules.fishing.FishingSettings;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.store.FishingPack;
 import de.raindancer.modules.fishing.visual.Looks;
 import org.bukkit.Chunk;
@@ -77,8 +79,8 @@ public final class SeaChestBlocks implements IFishingService {
         return parts.length == 3 ? Optional.of(parts) : Optional.empty();
     }
 
-    public Optional<Tier> tierOf(Block block) {
-        return record(block).flatMap(parts -> Tier.parse(parts[0]));
+    public Optional<Rarity> tierOf(Block block) {
+        return record(block).flatMap(parts -> Tiers.parse(parts[0]));
     }
 
     public Optional<UUID> ownerOf(Block block) {
@@ -96,13 +98,13 @@ public final class SeaChestBlocks implements IFishingService {
     }
 
     /** A chest item was just placed here by {@code owner}: it becomes a sea chest. */
-    public void placed(Block block, UUID owner, Tier tier) {
+    public void placed(Block block, UUID owner, Rarity tier) {
         placed(block, owner, tier, block.getBlockData() instanceof org.bukkit.block.data.type.Chest data
                 ? data.getFacing() : BlockFace.SOUTH);
     }
 
     /** A sea chest is set down here by {@code owner}, its front towards {@code facing}. */
-    public void placed(Block block, UUID owner, Tier tier, BlockFace facing) {
+    public void placed(Block block, UUID owner, Rarity tier, BlockFace facing) {
         block.setType(Material.BARRIER, false);
         block.getChunk().getPersistentDataContainer().set(keyOf(block), PersistentDataType.STRING,
                 tier.id() + "|" + owner + "|" + facing.name());
@@ -122,16 +124,16 @@ public final class SeaChestBlocks implements IFishingService {
         };
     }
 
-    private void dress(Block block, Tier tier, float yaw) {
+    private void dress(Block block, Rarity tier, float yaw) {
         undress(block);
         Location centre = block.getLocation().add(0.5, 0.5, 0.5);
         ItemDisplay display = block.getWorld().spawn(centre, ItemDisplay.class, made -> {
             made.setPersistent(false);
-            made.setItemStack(Looks.wearing(FishingPack.chestModel(tier.chest(), "")));
+            made.setItemStack(Looks.wearing(FishingPack.chestModel(Tiers.chestId(tier), "")));
             made.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
             made.setTransformation(new Transformation(new Vector3f(), new Quaternionf().rotateY(yaw),
                     new Vector3f(SCALE), new Quaternionf()));
-            if (tier.atLeast(Tier.EPIC)) {
+            if (tier.atLeast(Rarity.EPIC)) {
                 made.setBrightness(new Display.Brightness(15, 15));
             }
             made.getPersistentDataContainer().set(DISPLAY, PersistentDataType.BYTE, (byte) 1);
@@ -164,7 +166,7 @@ public final class SeaChestBlocks implements IFishingService {
                 entity.remove();
             }
         }
-        forEachIn(chunk, block -> record(block).ifPresent(parts -> Tier.parse(parts[0]).ifPresent(tier ->
+        forEachIn(chunk, block -> record(block).ifPresent(parts -> Tiers.parse(parts[0]).ifPresent(tier ->
                 dress(block, tier, yaw(BlockFace.valueOf(parts[2]))))));
     }
 

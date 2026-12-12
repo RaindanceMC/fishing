@@ -3,7 +3,7 @@ package de.raindancer.modules.fishing.rules;
 import de.raindancer.modules.fishing.model.Catalog;
 import de.raindancer.modules.fishing.model.FishKind;
 import de.raindancer.modules.fishing.model.Mutation;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -15,7 +15,7 @@ import java.util.Random;
 public final class MerchantRule implements IFishingRule {
 
     public static final int WANTED_FACTOR = 2;
-    private static final List<Tier> WANTED_TIERS = List.of(Tier.UNCOMMON, Tier.RARE, Tier.EPIC);
+    private static final List<Rarity> WANTED_TIERS = List.of(Rarity.UNCOMMON, Rarity.RARE, Rarity.EPIC);
 
     private final Catalog catalog;
     private final PriceRule prices = new PriceRule();
@@ -28,7 +28,7 @@ public final class MerchantRule implements IFishingRule {
     public List<FishKind> wanted(LocalDate day) {
         Random random = new Random(day.toEpochDay() * 0x9E3779B97F4A7C15L);
         List<FishKind> picked = new ArrayList<>();
-        for (Tier tier : WANTED_TIERS) {
+        for (Rarity tier : WANTED_TIERS) {
             List<FishKind> kinds = catalog.ofTier(tier).stream().sorted(Comparator.comparing(FishKind::id)).toList();
             if (!kinds.isEmpty()) {
                 picked.add(kinds.get(random.nextInt(kinds.size())));

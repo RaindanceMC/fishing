@@ -1,7 +1,7 @@
 package de.raindancer.modules.fishing.rules;
 
 import de.raindancer.modules.fishing.model.Catch;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 
 import java.util.Random;
 
@@ -38,7 +38,7 @@ public final class TugRule implements IFishingRule {
 
     /** One fight's state; touched only from the fight's own thread. */
     public static final class Fight {
-        private final Tier tier;
+        private final Rarity tier;
         private double rope = START;
         private double tension;
         private Phase phase = Phase.CALM;
@@ -46,11 +46,11 @@ public final class TugRule implements IFishingRule {
         private int steps;
         private Outcome outcome = Outcome.FIGHTING;
 
-        Fight(Tier tier) {
+        Fight(Rarity tier) {
             this.tier = tier;
         }
 
-        public Tier tier() {
+        public Rarity tier() {
             return tier;
         }
 
@@ -84,19 +84,19 @@ public final class TugRule implements IFishingRule {
 
     /** Whether this catch fights before it comes up: only legendary and mythic fish, each its share of the time. */
     public boolean fights(Catch caught, Odds odds, Random random) {
-        if (!(caught instanceof Catch.Fish fish) || !fish.tier().atLeast(Tier.LEGENDARY)) {
+        if (!(caught instanceof Catch.Fish fish) || !fish.tier().atLeast(Rarity.LEGENDARY)) {
             return false;
         }
-        int percent = fish.tier().atLeast(Tier.MYTHIC) ? odds.mythicPercent() : odds.legendaryPercent();
+        int percent = fish.tier().atLeast(Rarity.MYTHIC) ? odds.mythicPercent() : odds.legendaryPercent();
         return random.nextInt(100) < percent;
     }
 
     /** How hard this fish pulls each step while calm. */
-    double pull(Tier tier) {
-        return tier.atLeast(Tier.MYTHIC) ? 0.0075 : 0.006;
+    double pull(Rarity tier) {
+        return tier.atLeast(Rarity.MYTHIC) ? 0.0075 : 0.006;
     }
 
-    public Fight start(Tier tier, Random random) {
+    public Fight start(Rarity tier, Random random) {
         Fight fight = new Fight(tier);
         fight.phaseLeft = calm(random);
         return fight;

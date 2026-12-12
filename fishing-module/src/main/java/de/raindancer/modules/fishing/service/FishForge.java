@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.service;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.core.content.items.CustomItem;
 import de.raindancer.core.content.items.CustomItems;
 import de.raindancer.core.content.items.ItemFactory;
@@ -13,7 +15,7 @@ import de.raindancer.modules.fishing.model.Rod;
 import de.raindancer.modules.fishing.model.RodSkin;
 import de.raindancer.modules.fishing.model.RodTier;
 import de.raindancer.modules.fishing.store.RodTags;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 import de.raindancer.modules.fishing.store.FishingPack;
 import org.bukkit.Material;
@@ -59,7 +61,7 @@ public final class FishForge implements IFishingService {
             added += items.defineIfAbsent(dishDefinition(dish)) ? 1 : 0;
             added += items.defineIfAbsent(rawDefinition(dish)) ? 1 : 0;
         }
-        for (Tier tier : Tier.values()) {
+        for (Rarity tier : Rarity.values()) {
             added += items.defineIfAbsent(chestDefinition(tier)) ? 1 : 0;
         }
         for (RodTier rod : RodTier.values()) {
@@ -77,7 +79,7 @@ public final class FishForge implements IFishingService {
     }
 
     private static CustomItem fishDefinition(FishKind kind) {
-        String colour = "<" + kind.tier().hex() + ">";
+        String colour = kind.tier().tag();
         String waters = kind.where();
         return CustomItem.builder(PLUGIN, kind.itemId())
                 .material(Material.COD)
@@ -90,7 +92,7 @@ public final class FishForge implements IFishingService {
     }
 
     private static CustomItem dishDefinition(Dish dish) {
-        String colour = "<" + dish.tier().hex() + ">";
+        String colour = dish.tier().tag();
         List<String> lore = new ArrayList<>();
         lore.add(colour + dish.tier().title() + " dish");
         lore.add("<gray>Restores <white>" + dish.food() + "</white> hunger");
@@ -111,7 +113,7 @@ public final class FishForge implements IFishingService {
      * raw dish can only become the dish in the furnace recipe meant for it.
      */
     private static CustomItem rawDefinition(Dish dish) {
-        String colour = "<" + dish.tier().hex() + ">";
+        String colour = dish.tier().tag();
         return CustomItem.builder(PLUGIN, "raw-" + dish.itemId())
                 .material(Material.PAPER)
                 .name(colour + "Raw " + dish.name())
@@ -123,7 +125,7 @@ public final class FishForge implements IFishingService {
     }
 
     private static CustomItem rodDefinition(RodTier rod) {
-        String colour = "<" + rod.tier().hex() + ">";
+        String colour = rod.tier().tag();
         List<String> lore = new ArrayList<>();
         lore.add(colour + rod.tier().title() + " rod");
         lore.add("<gray>Fish bite <white>" + rod.waitPercent() + "%</white> sooner");
@@ -144,17 +146,17 @@ public final class FishForge implements IFishingService {
                 .build();
     }
 
-    private static CustomItem chestDefinition(Tier tier) {
-        String colour = "<" + tier.hex() + ">";
+    private static CustomItem chestDefinition(Rarity tier) {
+        String colour = tier.tag();
         // Not a block item: the client would draw a plain chest for a moment before the sea chest stands there.
-        return CustomItem.builder(PLUGIN, "chest-" + tier.chest())
+        return CustomItem.builder(PLUGIN, "chest-" + Tiers.chestId(tier))
                 .material(Material.PAPER)
-                .name(colour + tier.chestName())
+                .name(colour + Tiers.chestName(tier))
                 .lore(List.of(colour + tier.title() + " sea chest",
                         "<gray>Fished up from the water.",
                         "<dark_gray>Place it, then right click it to open it."))
-                .itemModel(FishingPack.chestModel(tier.chest(), ""))
-                .glowing(tier.atLeast(Tier.LEGENDARY))
+                .itemModel(FishingPack.chestModel(Tiers.chestId(tier), ""))
+                .glowing(tier.atLeast(Rarity.LEGENDARY))
                 .build();
     }
 
@@ -229,7 +231,7 @@ public final class FishForge implements IFishingService {
     }
 
     private static CustomItem baitDefinition(Bait bait) {
-        String colour = "<" + bait.tier().hex() + ">";
+        String colour = bait.tier().tag();
         return CustomItem.builder(PLUGIN, bait.itemId())
                 .material(Material.PAPER)
                 .name(colour + bait.title())
@@ -341,7 +343,7 @@ public final class FishForge implements IFishingService {
                 : new ArrayList<>(old.stream().filter(line -> !writtenBefore(line)).toList());
         List<String> mine = new ArrayList<>();
         Optional<RodTier> tier = rodTierOf(stack);
-        tier.ifPresent(own -> mine.add("<" + own.tier().hex() + ">" + own.tier().title() + " rod"));
+        tier.ifPresent(own -> mine.add(own.tier().tag() + own.tier().title() + " rod"));
         mine.addAll(STATS.lines(rod));
         skinOf(stack).ifPresent(skin -> mine.add("<" + skin.hex() + ">Skin: " + skin.title()));
         if (tier.isPresent()) {
@@ -396,8 +398,8 @@ public final class FishForge implements IFishingService {
         return id(stack).filter(id -> id.startsWith("bait-")).flatMap(id -> Bait.parse(id.substring(5)));
     }
 
-    public ItemStack chest(Tier tier, int amount) {
-        ItemStack stack = make("chest-" + tier.chest(), () -> chestDefinition(tier), amount);
+    public ItemStack chest(Rarity tier, int amount) {
+        ItemStack stack = make("chest-" + Tiers.chestId(tier), () -> chestDefinition(tier), amount);
         // Paper underneath, and a sea chest must not turn into a map or a book in a crafting grid.
         return NonIngredients.mark(stack);
     }
@@ -428,8 +430,8 @@ public final class FishForge implements IFishingService {
                         return Optional.of(raw(dish, amount));
                     }
                 }
-                for (Tier tier : Tier.values()) {
-                    if (("chest-" + tier.chest()).equals(id)) {
+                for (Rarity tier : Rarity.values()) {
+                    if (("chest-" + Tiers.chestId(tier)).equals(id)) {
                         return Optional.of(chest(tier, amount));
                     }
                 }
@@ -461,8 +463,8 @@ public final class FishForge implements IFishingService {
                     ids.add(dish.itemId());
                     ids.add("raw-" + dish.itemId());
                 });
-                for (Tier tier : Tier.values()) {
-                    ids.add("chest-" + tier.chest());
+                for (Rarity tier : Rarity.values()) {
+                    ids.add("chest-" + Tiers.chestId(tier));
                 }
                 for (RodTier rod : RodTier.values()) {
                     ids.add(rod.itemId());
@@ -487,8 +489,8 @@ public final class FishForge implements IFishingService {
         return id(stack).filter(id -> id.startsWith("dish-")).flatMap(id -> catalog.dish(id.substring(5)));
     }
 
-    public Optional<Tier> chestOf(ItemStack stack) {
-        return id(stack).filter(id -> id.startsWith("chest-")).flatMap(id -> Tier.parse(id.substring(6)));
+    public Optional<Rarity> chestOf(ItemStack stack) {
+        return id(stack).filter(id -> id.startsWith("chest-")).flatMap(id -> Tiers.parse(id.substring(6)));
     }
 
     private Optional<String> id(ItemStack stack) {

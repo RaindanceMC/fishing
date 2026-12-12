@@ -55,7 +55,7 @@ public final class CollectionMenu extends PaginatedMenu<FishKind> implements IFi
     protected ItemStack icon(FishKind kind) {
         String waters = kind.where();
         int caught = profile.caught(kind.id());
-        String colour = "<" + kind.tier().hex() + ">";
+        String colour = kind.tier().tag();
         if (caught > 0) {
             List<String> lines = new java.util.ArrayList<>(List.of(
                     colour + kind.tier().title(),

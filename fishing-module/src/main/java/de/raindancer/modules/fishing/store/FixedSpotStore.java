@@ -1,9 +1,11 @@
 package de.raindancer.modules.fishing.store;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.core.data.store.KeyedDocument;
 import de.raindancer.core.data.store.YamlStore;
 import de.raindancer.modules.fishing.model.Spot;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -66,7 +68,7 @@ public final class FixedSpotStore {
             return null;
         }
         Water water = Water.parse(entry.getString("water")).orElse(null);
-        Tier best = Tier.parse(entry.getString("best")).orElse(null);
+        Rarity best = Tiers.parse(entry.getString("best")).orElse(null);
         if (water == null || best == null) {
             return null;
         }

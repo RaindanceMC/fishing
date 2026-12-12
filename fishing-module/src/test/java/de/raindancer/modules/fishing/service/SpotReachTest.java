@@ -1,7 +1,7 @@
 package de.raindancer.modules.fishing.service;
 
 import de.raindancer.modules.fishing.model.Spot;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SpotReachTest {
 
     private final UUID world = UUID.randomUUID();
-    private final Spot spot = new Spot(UUID.randomUUID(), world, 0.5, 62, 0.5, Water.RIVER, Tier.RARE, 5, Long.MAX_VALUE);
+    private final Spot spot = new Spot(UUID.randomUUID(), world, 0.5, 62, 0.5, Water.RIVER, Rarity.RARE, 5, Long.MAX_VALUE);
 
     @Test
     @DisplayName("a hook up to four blocks from a spot's centre is in it, a little further is not")

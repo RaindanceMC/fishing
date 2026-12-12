@@ -5,7 +5,7 @@ import de.raindancer.modules.fishing.model.Catch;
 import de.raindancer.modules.fishing.model.FisherProfile;
 import de.raindancer.modules.fishing.model.Rod;
 import de.raindancer.modules.fishing.model.RodPart;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 import de.raindancer.modules.fishing.store.CatalogReader;
 import org.junit.jupiter.api.DisplayName;
@@ -26,9 +26,9 @@ class CatchRuleTest {
         return new CatchRule.Cast(water, rod, profile, spot, 25, 50, true);
     }
 
-    private Map<Tier, Integer> chestTiers(CatchRule.Cast cast, int rolls) {
+    private Map<Rarity, Integer> chestTiers(CatchRule.Cast cast, int rolls) {
         Random random = new Random(7);
-        Map<Tier, Integer> seen = new EnumMap<>(Tier.class);
+        Map<Rarity, Integer> seen = new EnumMap<>(Rarity.class);
         for (int n = 0; n < rolls; n++) {
             if (rule.roll(cast, random) instanceof Catch.Chest chest) {
                 seen.merge(chest.tier(), 1, Integer::sum);
@@ -56,11 +56,11 @@ class CatchRuleTest {
     void voidChestOnlyInTheVoid() {
         Rod rod = Rod.PLAIN.with(RodPart.LINE, 2).with(RodPart.LURE, 3);
         for (Water water : Water.values()) {
-            Map<Tier, Integer> seen = chestTiers(cast(water, rod, FisherProfile.NEW, true), 40000);
+            Map<Rarity, Integer> seen = chestTiers(cast(water, rod, FisherProfile.NEW, true), 40000);
             if (water == Water.VOID) {
-                assertThat(seen).containsKey(Tier.MYTHIC);
+                assertThat(seen).containsKey(Rarity.MYTHIC);
             } else {
-                assertThat(seen).as(water.name()).doesNotContainKey(Tier.MYTHIC);
+                assertThat(seen).as(water.name()).doesNotContainKey(Rarity.MYTHIC);
             }
         }
     }
@@ -70,9 +70,9 @@ class CatchRuleTest {
     void chestTiersFollowTheWater() {
         Rod rod = Rod.PLAIN.with(RodPart.LURE, 3);
         assertThat(chestTiers(cast(Water.RIVER, rod, FisherProfile.NEW, true), 40000))
-                .doesNotContainKeys(Tier.EPIC, Tier.LEGENDARY, Tier.MYTHIC).containsKey(Tier.COMMON);
+                .doesNotContainKeys(Rarity.EPIC, Rarity.LEGENDARY, Rarity.MYTHIC).containsKey(Rarity.COMMON);
         assertThat(chestTiers(cast(Water.OCEAN, rod, FisherProfile.NEW, true), 80000))
-                .containsKey(Tier.LEGENDARY);
+                .containsKey(Rarity.LEGENDARY);
     }
 
     @Test
@@ -82,7 +82,7 @@ class CatchRuleTest {
         Rod rod = Rod.PLAIN.with(RodPart.LINE, 2);
         for (int n = 0; n < 5000; n++) {
             Catch caught = rule.roll(cast(Water.VOID, rod, FisherProfile.NEW, false), random);
-            assertThat(caught.tier().atLeast(Tier.RARE)).as(caught.toString()).isTrue();
+            assertThat(caught.tier().atLeast(Rarity.RARE)).as(caught.toString()).isTrue();
         }
     }
 
@@ -110,7 +110,7 @@ class CatchRuleTest {
         int count = 0;
         for (int n = 0; n < 20000; n++) {
             Catch caught = rule.roll(cast(Water.OCEAN, Rod.PLAIN, profile, false), random);
-            if (caught instanceof Catch.Fish && caught.tier().atLeast(Tier.RARE)) {
+            if (caught instanceof Catch.Fish && caught.tier().atLeast(Rarity.RARE)) {
                 count++;
             }
         }
@@ -156,9 +156,9 @@ class CatchRuleTest {
         assertThat(rule.chestPermille(cast(Water.VOID, Rod.PLAIN, ember, false))).isEqualTo(25);
     }
 
-    private Map<Tier, Integer> chestTiers(FisherProfile profile, int casts) {
+    private Map<Rarity, Integer> chestTiers(FisherProfile profile, int casts) {
         Random random = new Random(31);
-        Map<Tier, Integer> seen = new java.util.EnumMap<>(Tier.class);
+        Map<Rarity, Integer> seen = new java.util.EnumMap<>(Rarity.class);
         CatchRule.Cast cast = new CatchRule.Cast(Water.OCEAN, Rod.PLAIN, profile, false, 1000, 0, true);
         for (int n = 0; n < casts; n++) {
             if (rule.roll(cast, random) instanceof Catch.Chest chest) {
@@ -171,27 +171,27 @@ class CatchRuleTest {
     @Test
     @DisplayName("Better Chests now and then lifts a chest a tier, never past its water's best")
     void chestsComeUpBetter() {
-        Map<Tier, Integer> plain = chestTiers(FisherProfile.NEW, 20000);
-        Map<Tier, Integer> better = chestTiers(FisherProfile.NEW.withNode("better_chests", 3)
+        Map<Rarity, Integer> plain = chestTiers(FisherProfile.NEW, 20000);
+        Map<Rarity, Integer> better = chestTiers(FisherProfile.NEW.withNode("better_chests", 3)
                 .withNode("krakens_hoard", 1), 20000);
-        assertThat(better.getOrDefault(Tier.COMMON, 0)).isLessThan(plain.getOrDefault(Tier.COMMON, 0));
-        assertThat(better.getOrDefault(Tier.LEGENDARY, 0)).isGreaterThan(plain.getOrDefault(Tier.LEGENDARY, 0));
-        assertThat(better).doesNotContainKey(Tier.MYTHIC);
+        assertThat(better.getOrDefault(Rarity.COMMON, 0)).isLessThan(plain.getOrDefault(Rarity.COMMON, 0));
+        assertThat(better.getOrDefault(Rarity.LEGENDARY, 0)).isGreaterThan(plain.getOrDefault(Rarity.LEGENDARY, 0));
+        assertThat(better).doesNotContainKey(Rarity.MYTHIC);
     }
 
     @Test
     @DisplayName("Legend Lure brings legendary and mythic catches up more often")
     void legendLure() {
-        Map<Tier, Integer> plain = chestTiers(FisherProfile.NEW, 40000);
-        Map<Tier, Integer> lured = chestTiers(FisherProfile.NEW.withNode("legend_seeker", 1), 40000);
-        assertThat(lured.getOrDefault(Tier.LEGENDARY, 0)).isGreaterThan(plain.getOrDefault(Tier.LEGENDARY, 0) * 13 / 10);
+        Map<Rarity, Integer> plain = chestTiers(FisherProfile.NEW, 40000);
+        Map<Rarity, Integer> lured = chestTiers(FisherProfile.NEW.withNode("legend_seeker", 1), 40000);
+        assertThat(lured.getOrDefault(Rarity.LEGENDARY, 0)).isGreaterThan(plain.getOrDefault(Rarity.LEGENDARY, 0) * 13 / 10);
     }
 
     @Test
     @DisplayName("New Waters: a kind never caught bites more often than the ones on the record already")
     void newWaters() {
         FisherProfile seenOne = FisherProfile.NEW;
-        java.util.List<de.raindancer.modules.fishing.model.FishKind> commons = CATALOG.in(Water.FROZEN, null, Tier.COMMON);
+        java.util.List<de.raindancer.modules.fishing.model.FishKind> commons = CATALOG.in(Water.FROZEN, null, Rarity.COMMON);
         assertThat(commons.size()).isGreaterThan(1);
         String known = commons.getFirst().id();
         seenOne = seenOne.withCatch(known, 5);
@@ -205,7 +205,7 @@ class CatchRuleTest {
         int fish = 0;
         for (int n = 0; n < 20000; n++) {
             if (rule.roll(new CatchRule.Cast(Water.FROZEN, Rod.PLAIN, profile, false, 0, 0, true), random)
-                    instanceof Catch.Fish caught && caught.tier() == Tier.COMMON) {
+                    instanceof Catch.Fish caught && caught.tier() == Rarity.COMMON) {
                 fish++;
                 hits += caught.kind().id().equals(kind) ? 1 : 0;
             }
@@ -244,8 +244,8 @@ class CatchRuleTest {
         for (int n = 0; n < 200000; n++) {
             if (rule.roll(new CatchRule.Cast(Water.VOID, Rod.PLAIN, profile, false, 0, 0, true, null, bait), random)
                     instanceof Catch.Fish fish) {
-                mythic += fish.tier() == Tier.MYTHIC ? 1 : 0;
-                legendary += fish.tier() == Tier.LEGENDARY ? 1 : 0;
+                mythic += fish.tier() == Rarity.MYTHIC ? 1 : 0;
+                legendary += fish.tier() == Rarity.LEGENDARY ? 1 : 0;
             }
         }
         return (double) mythic / legendary;
@@ -263,9 +263,9 @@ class CatchRuleTest {
     @DisplayName("Voidlure makes mythic catches four times as likely and leaves the rest alone")
     void voidlure() {
         var voidlure = de.raindancer.modules.fishing.model.Bait.VOIDLURE;
-        assertThat(voidlure.tier()).isEqualTo(Tier.MYTHIC);
-        assertThat(voidlure.weight(Tier.MYTHIC)).isEqualTo(4.0);
-        assertThat(voidlure.weight(Tier.LEGENDARY)).isEqualTo(1.0);
+        assertThat(voidlure.tier()).isEqualTo(Rarity.MYTHIC);
+        assertThat(voidlure.weight(Rarity.MYTHIC)).isEqualTo(4.0);
+        assertThat(voidlure.weight(Rarity.LEGENDARY)).isEqualTo(1.0);
         double plain = mythicPerLegendary(FisherProfile.NEW, null);
         assertThat(mythicPerLegendary(FisherProfile.NEW, voidlure) / plain).isBetween(3.4, 4.6);
     }
@@ -285,8 +285,8 @@ class CatchRuleTest {
     @Test
     @DisplayName("the debt grows with each void fish that is not mythic and is paid off by a mythic")
     void debtCounting() {
-        FisherProfile profile = FisherProfile.NEW.withVoidCatch(Tier.EPIC, 1).withVoidCatch(Tier.LEGENDARY, 2);
+        FisherProfile profile = FisherProfile.NEW.withVoidCatch(Rarity.EPIC, 1).withVoidCatch(Rarity.LEGENDARY, 2);
         assertThat(profile.voidDry()).isEqualTo(3);
-        assertThat(profile.withVoidCatch(Tier.MYTHIC, 1).voidDry()).isZero();
+        assertThat(profile.withVoidCatch(Rarity.MYTHIC, 1).voidDry()).isZero();
     }
 }

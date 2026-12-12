@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.model;
 
+import de.raindancer.core.content.Rarity;
+
 import java.util.UUID;
 
 /**
@@ -15,7 +17,7 @@ import java.util.UUID;
  * @param radius      how far around its centre a hook is in it, in blocks
  * @param fixed       an admin's, kept for good
  */
-public record Spot(UUID id, UUID world, double x, double y, double z, Water water, Tier best, int catchesLeft,
+public record Spot(UUID id, UUID world, double x, double y, double z, Water water, Rarity best, int catchesLeft,
                    long endsAt, double radius, boolean fixed) {
 
     /** How far a wandering spot reaches. */
@@ -24,13 +26,13 @@ public record Spot(UUID id, UUID world, double x, double y, double z, Water wate
     private static final double HEIGHT = 4.0;
 
     /** A wandering spot. */
-    public Spot(UUID id, UUID world, double x, double y, double z, Water water, Tier best, int catchesLeft,
+    public Spot(UUID id, UUID world, double x, double y, double z, Water water, Rarity best, int catchesLeft,
                 long endsAt) {
         this(id, world, x, y, z, water, best, catchesLeft, endsAt, WANDERING_RADIUS, false);
     }
 
     /** A fixed spot. */
-    public static Spot fixed(UUID id, UUID world, double x, double y, double z, Water water, Tier best,
+    public static Spot fixed(UUID id, UUID world, double x, double y, double z, Water water, Rarity best,
                              double radius) {
         return new Spot(id, world, x, y, z, water, best, Integer.MAX_VALUE, Long.MAX_VALUE, radius, true);
     }
@@ -70,6 +72,6 @@ public record Spot(UUID id, UUID world, double x, double y, double z, Water wate
 
     /** The shoal's name on the hologram: "Pearl Shoal". */
     public String shoalName() {
-        return best.chestName().replace(" Chest", "") + " Shoal";
+        return Tiers.chestName(best).replace(" Chest", "") + " Shoal";
     }
 }

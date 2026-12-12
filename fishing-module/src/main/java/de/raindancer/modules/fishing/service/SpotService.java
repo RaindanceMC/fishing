@@ -1,11 +1,13 @@
 package de.raindancer.modules.fishing.service;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.core.platform.log.LogChannel;
 import de.raindancer.core.platform.util.Scheduling;
 import de.raindancer.core.ui.messages.Messages;
 import de.raindancer.modules.fishing.FishingSettings;
 import de.raindancer.modules.fishing.model.Spot;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 import de.raindancer.modules.fishing.rules.CatchRule;
 import de.raindancer.modules.fishing.rules.WaterRule;
@@ -297,7 +299,7 @@ public final class SpotService implements IFishingService {
      *
      * @return the spot; empty when it would lie over another fixed spot
      */
-    public Optional<Spot> createFixed(Location at, Water water, Tier best, double radius) {
+    public Optional<Spot> createFixed(Location at, Water water, Rarity best, double radius) {
         Spot spot = Spot.fixed(UUID.randomUUID(), at.getWorld().getUID(), at.getX(), at.getY(), at.getZ(), water,
                 best, Math.clamp(radius, FixedSpotStore.LEAST_RADIUS, FixedSpotStore.MOST_RADIUS));
         if (fixed.values().stream().anyMatch(each -> each.overlaps(spot))) {
@@ -382,7 +384,7 @@ public final class SpotService implements IFishingService {
 
     private Component sign(Spot spot) {
         // Whatever the wording leaves uncoloured wears the shoal's tier colour.
-        return messages.get("fishing.spot.sign", "shoal", spot.shoalName(), "chest", spot.best().chestName(),
+        return messages.get("fishing.spot.sign", "shoal", spot.shoalName(), "chest", Tiers.chestName(spot.best()),
                 "water", spot.water().title())
                 .colorIfAbsent(net.kyori.adventure.text.format.TextColor.color(spot.best().colour()));
     }

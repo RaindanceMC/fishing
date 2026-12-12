@@ -2,7 +2,7 @@ package de.raindancer.modules.fishing.rules;
 
 import de.raindancer.modules.fishing.model.Catch;
 import de.raindancer.modules.fishing.model.FishKind;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,7 @@ class TugRuleTest {
 
     private final TugRule rule = new TugRule();
 
-    private static Catch.Fish fish(Tier tier) {
+    private static Catch.Fish fish(Rarity tier) {
         return new Catch.Fish(new FishKind("x", "X", tier, Set.of(Water.RIVER), false), 1);
     }
 
@@ -35,27 +35,27 @@ class TugRuleTest {
     @DisplayName("only legendary and mythic fish can fight; chests and lesser fish come straight up")
     void whoFights() {
         TugRule.Odds always = new TugRule.Odds(100, 100);
-        assertThat(fights(rule, fish(Tier.EPIC), always)).isZero();
-        assertThat(fights(rule, fish(Tier.RARE), always)).isZero();
-        assertThat(fights(rule, new Catch.Chest(Tier.MYTHIC), always)).isZero();
-        assertThat(fights(rule, fish(Tier.LEGENDARY), always)).isEqualTo(10_000);
-        assertThat(fights(rule, fish(Tier.MYTHIC), always)).isEqualTo(10_000);
+        assertThat(fights(rule, fish(Rarity.EPIC), always)).isZero();
+        assertThat(fights(rule, fish(Rarity.RARE), always)).isZero();
+        assertThat(fights(rule, new Catch.Chest(Rarity.MYTHIC), always)).isZero();
+        assertThat(fights(rule, fish(Rarity.LEGENDARY), always)).isEqualTo(10_000);
+        assertThat(fights(rule, fish(Rarity.MYTHIC), always)).isEqualTo(10_000);
     }
 
     @Test
     @DisplayName("each tier fights only its configured share of catches")
     void sharePerTier() {
         TugRule.Odds odds = new TugRule.Odds(30, 80);
-        assertThat(fights(rule, fish(Tier.LEGENDARY), odds)).isBetween(2_800, 3_200);
-        assertThat(fights(rule, fish(Tier.MYTHIC), odds)).isBetween(7_800, 8_200);
-        assertThat(fights(rule, fish(Tier.LEGENDARY), new TugRule.Odds(0, 0))).isZero();
+        assertThat(fights(rule, fish(Rarity.LEGENDARY), odds)).isBetween(2_800, 3_200);
+        assertThat(fights(rule, fish(Rarity.MYTHIC), odds)).isBetween(7_800, 8_200);
+        assertThat(fights(rule, fish(Rarity.LEGENDARY), new TugRule.Odds(0, 0))).isZero();
     }
 
     @Test
     @DisplayName("a fisher who does nothing loses the fish")
     void idleLoses() {
         Random random = new Random(1);
-        TugRule.Fight fight = rule.start(Tier.LEGENDARY, random);
+        TugRule.Fight fight = rule.start(Rarity.LEGENDARY, random);
         while (fight.outcome() == TugRule.Outcome.FIGHTING) {
             rule.step(fight, false, random);
         }
@@ -65,7 +65,7 @@ class TugRuleTest {
     @Test
     @DisplayName("holding sneak until it runs and letting go while it runs lands it")
     void goodPlayWins() {
-        for (Tier tier : new Tier[]{Tier.LEGENDARY, Tier.MYTHIC}) {
+        for (Rarity tier : new Rarity[]{Rarity.LEGENDARY, Rarity.MYTHIC}) {
             for (long seed = 0; seed < 40; seed++) {
                 Random random = new Random(seed);
                 TugRule.Fight fight = rule.start(tier, random);
@@ -82,7 +82,7 @@ class TugRuleTest {
     void holdingThroughSnaps() {
         for (long seed = 0; seed < 20; seed++) {
             Random random = new Random(seed);
-            TugRule.Fight fight = rule.start(Tier.LEGENDARY, random);
+            TugRule.Fight fight = rule.start(Rarity.LEGENDARY, random);
             while (fight.outcome() == TugRule.Outcome.FIGHTING) {
                 rule.step(fight, true, random);
             }
@@ -94,7 +94,7 @@ class TugRuleTest {
     @DisplayName("reeling while calm draws the fish in and tightens the line a little; while it runs only the line suffers")
     void reelByPhase() {
         Random random = new Random(2);
-        TugRule.Fight fight = rule.start(Tier.LEGENDARY, random);
+        TugRule.Fight fight = rule.start(Rarity.LEGENDARY, random);
         double rope = fight.rope();
         rule.step(fight, true, random);
         assertThat(fight.rope()).isGreaterThan(rope);
@@ -113,7 +113,7 @@ class TugRuleTest {
     @DisplayName("letting go eases the line")
     void lettingGoEases() {
         Random random = new Random(3);
-        TugRule.Fight fight = rule.start(Tier.LEGENDARY, random);
+        TugRule.Fight fight = rule.start(Rarity.LEGENDARY, random);
         for (int i = 0; i < 10; i++) {
             rule.step(fight, true, random);
         }
@@ -125,14 +125,14 @@ class TugRuleTest {
     @Test
     @DisplayName("a mythic pulls harder than a legendary")
     void mythicIsStronger() {
-        assertThat(rule.pull(Tier.MYTHIC)).isGreaterThan(rule.pull(Tier.LEGENDARY));
+        assertThat(rule.pull(Rarity.MYTHIC)).isGreaterThan(rule.pull(Rarity.LEGENDARY));
     }
 
     @Test
     @DisplayName("a stalemate does not last for ever: the fish gets away")
     void stalemateEscapes() {
         Random random = new Random(4);
-        TugRule.Fight fight = rule.start(Tier.LEGENDARY, random);
+        TugRule.Fight fight = rule.start(Rarity.LEGENDARY, random);
         while (fight.outcome() == TugRule.Outcome.FIGHTING) {
             if (fight.rope() > 0.6) {
                 fight.rope(0.5);

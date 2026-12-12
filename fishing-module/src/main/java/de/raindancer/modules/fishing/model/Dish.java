@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.model;
 
+import de.raindancer.core.content.Rarity;
+
 import java.util.List;
 
 /**
@@ -9,7 +11,7 @@ import java.util.List;
  * @param food        hunger points it restores
  * @param saturation  saturation it adds
  */
-public record Dish(String id, String name, Tier tier, List<String> ingredients, int food, float saturation,
+public record Dish(String id, String name, Rarity tier, List<String> ingredients, int food, float saturation,
                    List<DishEffect> effects) {
 
     public Dish {

@@ -2,7 +2,7 @@ package de.raindancer.modules.fishing.rules;
 
 import de.raindancer.modules.fishing.model.Catalog;
 import de.raindancer.modules.fishing.model.FishKind;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.store.CatalogReader;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,7 +21,7 @@ class WeightRuleTest {
     void weights() {
         Random random = new Random(3);
         double previousAverage = 0;
-        for (Tier tier : Tier.values()) {
+        for (Rarity tier : Rarity.values()) {
             FishKind kind = catalog.ofTier(tier).getFirst();
             double total = 0;
             int whoppers = 0;
@@ -41,21 +41,21 @@ class WeightRuleTest {
     @Test
     @DisplayName("only a rare-or-better whopper is worth telling everybody about")
     void broadcast() {
-        assertThat(rule.worthTelling(Tier.UNCOMMON, new WeightRule.Weighing(9, true))).isFalse();
-        assertThat(rule.worthTelling(Tier.RARE, new WeightRule.Weighing(20, false))).isFalse();
-        assertThat(rule.worthTelling(Tier.RARE, new WeightRule.Weighing(24, true))).isTrue();
+        assertThat(rule.worthTelling(Rarity.UNCOMMON, new WeightRule.Weighing(9, true))).isFalse();
+        assertThat(rule.worthTelling(Rarity.RARE, new WeightRule.Weighing(20, false))).isFalse();
+        assertThat(rule.worthTelling(Rarity.RARE, new WeightRule.Weighing(24, true))).isTrue();
     }
 
     @Test
     @DisplayName("every mythic fish is told to everybody, a whopper as a whopper, any other as a mythic catch")
     void everyMythicIsTold() {
-        assertThat(rule.telling(Tier.MYTHIC, new WeightRule.Weighing(80, false)))
+        assertThat(rule.telling(Rarity.MYTHIC, new WeightRule.Weighing(80, false)))
                 .isEqualTo(WeightRule.Telling.MYTHIC);
-        assertThat(rule.telling(Tier.MYTHIC, new WeightRule.Weighing(120, true)))
+        assertThat(rule.telling(Rarity.MYTHIC, new WeightRule.Weighing(120, true)))
                 .isEqualTo(WeightRule.Telling.WHOPPER);
-        assertThat(rule.telling(Tier.LEGENDARY, new WeightRule.Weighing(40, false)))
+        assertThat(rule.telling(Rarity.LEGENDARY, new WeightRule.Weighing(40, false)))
                 .isEqualTo(WeightRule.Telling.NOBODY);
-        assertThat(rule.telling(Tier.RARE, new WeightRule.Weighing(24, true)))
+        assertThat(rule.telling(Rarity.RARE, new WeightRule.Weighing(24, true)))
                 .isEqualTo(WeightRule.Telling.WHOPPER);
     }
 

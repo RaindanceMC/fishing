@@ -2,7 +2,7 @@ package de.raindancer.modules.fishing.rules;
 
 import de.raindancer.modules.fishing.model.Perk;
 import de.raindancer.modules.fishing.model.Perks;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 
 /** What the skill tree adds after a catch: experience, weight, money at the stall, and how long a hot bite lasts. */
@@ -23,9 +23,9 @@ public final class BonusRule implements IFishingRule {
     }
 
     /** A factor on a fish's weight. */
-    public double heavier(Perks perks, Tier tier, Water water) {
+    public double heavier(Perks perks, Rarity tier, Water water) {
         return perks.more(Perk.WEIGHT)
-                * (tier.atLeast(Tier.LEGENDARY) ? perks.more(Perk.BIG_WEIGHT) : 1.0)
+                * (tier.atLeast(Rarity.LEGENDARY) ? perks.more(Perk.BIG_WEIGHT) : 1.0)
                 * (hot(water) ? perks.more(Perk.HOT_WEIGHT) : 1.0);
     }
 

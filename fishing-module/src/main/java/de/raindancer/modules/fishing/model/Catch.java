@@ -1,9 +1,11 @@
 package de.raindancer.modules.fishing.model;
 
+import de.raindancer.core.content.Rarity;
+
 /** What came up on the line. */
 public sealed interface Catch {
 
-    Tier tier();
+    Rarity tier();
 
     /**
      * One or more fish of a kind.
@@ -22,21 +24,21 @@ public sealed interface Catch {
         }
 
         @Override
-        public Tier tier() {
+        public Rarity tier() {
             return kind.tier();
         }
     }
 
     /** A sea chest, to be opened later. */
-    record Chest(Tier tier) implements Catch {
+    record Chest(Rarity tier) implements Catch {
     }
 
     /** Whatever vanilla had put on the hook — treasure and junk stay vanilla's. */
     record Vanilla() implements Catch {
 
         @Override
-        public Tier tier() {
-            return Tier.COMMON;
+        public Rarity tier() {
+            return Rarity.COMMON;
         }
     }
 }

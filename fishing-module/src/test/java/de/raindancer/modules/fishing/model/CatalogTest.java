@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.model;
 
+import de.raindancer.core.content.Rarity;
+
 import de.raindancer.modules.fishing.store.CatalogReader;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,7 +18,7 @@ class CatalogTest {
     @Test
     @DisplayName("every tier up to mythic has fish, and every water has something to catch")
     void everyTierAndWaterIsCovered() {
-        for (Tier tier : Tier.values()) {
+        for (Rarity tier : Rarity.values()) {
             assertThat(catalog.ofTier(tier)).as(tier + " fish").isNotEmpty();
         }
         for (Water water : Water.values()) {
@@ -27,7 +29,7 @@ class CatalogTest {
     @Test
     @DisplayName("mythic fish live in the void and nowhere else — the void is the best water")
     void mythicIsTheVoids() {
-        for (FishKind kind : catalog.ofTier(Tier.MYTHIC)) {
+        for (FishKind kind : catalog.ofTier(Rarity.MYTHIC)) {
             assertThat(kind.waters()).containsExactly(Water.VOID);
         }
     }
@@ -44,7 +46,7 @@ class CatalogTest {
                     continue;
                 }
                 if (ingredient.startsWith("any:")) {
-                    assertThat(Tier.parse(ingredient.substring(4))).as(dish.id()).isPresent();
+                    assertThat(Tiers.parse(ingredient.substring(4))).as(dish.id()).isPresent();
                 } else if (!ingredient.startsWith("minecraft:")) {
                     assertThat(catalog.fish(ingredient)).as(dish.id() + " needs " + ingredient).isPresent();
                 }
@@ -64,7 +66,7 @@ class CatalogTest {
     @Test
     @DisplayName("every tier has a sushi")
     void sushiOnEveryTier() {
-        for (Tier tier : Tier.values()) {
+        for (Rarity tier : Rarity.values()) {
             assertThat(catalog.dishes()).as(tier.name()).anyMatch(dish -> dish.tier() == tier
                     && (dish.name().contains("Sushi") || dish.name().contains("Nigiri") || dish.name().contains("Maki")
                     || dish.name().contains("Roll")));
@@ -74,7 +76,7 @@ class CatalogTest {
     @Test
     @DisplayName("every tier has a dish, so every catch can end up on a plate")
     void everyTierHasADish() {
-        for (Tier tier : Tier.values()) {
+        for (Rarity tier : Rarity.values()) {
             assertThat(catalog.dishes()).as(tier.name()).anyMatch(dish -> dish.tier() == tier);
         }
     }

@@ -3,7 +3,7 @@ package de.raindancer.modules.fishing.rules;
 import de.raindancer.core.ui.tree.SkillTree;
 import de.raindancer.modules.fishing.model.FishingTree;
 import de.raindancer.modules.fishing.model.Perks;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 import org.assertj.core.data.Offset;
 import org.junit.jupiter.api.DisplayName;
@@ -42,13 +42,13 @@ class BonusRuleTest {
     @Test
     @DisplayName("weight: Heavy Hands on all, Leviathan Arms on legendary and mythic, Magma Scales in lava and the void")
     void weight() {
-        assertThat(rule.heavier(Perks.NONE, Tier.MYTHIC, Water.VOID)).isCloseTo(1.0, NEAR);
+        assertThat(rule.heavier(Perks.NONE, Rarity.MYTHIC, Water.VOID)).isCloseTo(1.0, NEAR);
         Perks arms = Perks.from(tree, Map.of("leviathan_arms", 3));
-        assertThat(rule.heavier(arms, Tier.LEGENDARY, Water.OCEAN)).isCloseTo(1.15, NEAR);
-        assertThat(rule.heavier(arms, Tier.EPIC, Water.OCEAN)).isCloseTo(1.0, NEAR);
+        assertThat(rule.heavier(arms, Rarity.LEGENDARY, Water.OCEAN)).isCloseTo(1.15, NEAR);
+        assertThat(rule.heavier(arms, Rarity.EPIC, Water.OCEAN)).isCloseTo(1.0, NEAR);
         Perks scales = Perks.from(tree, Map.of("magma_scales", 2, "heavy_hands", 1));
-        assertThat(rule.heavier(scales, Tier.COMMON, Water.LAVA)).isCloseTo(1.04 * 1.10, NEAR);
-        assertThat(rule.heavier(scales, Tier.COMMON, Water.RIVER)).isCloseTo(1.04, NEAR);
+        assertThat(rule.heavier(scales, Rarity.COMMON, Water.LAVA)).isCloseTo(1.04 * 1.10, NEAR);
+        assertThat(rule.heavier(scales, Rarity.COMMON, Water.RIVER)).isCloseTo(1.04, NEAR);
     }
 
     @Test

@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.service;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.core.ui.effect.Cues;
 import de.raindancer.core.ui.effect.Effects;
 import de.raindancer.core.ui.messages.Messages;
@@ -7,7 +9,7 @@ import de.raindancer.modules.fishing.FishingSettings;
 import de.raindancer.modules.fishing.model.Catch;
 import de.raindancer.modules.fishing.model.Rod;
 import de.raindancer.modules.fishing.model.Spot;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 import de.raindancer.modules.fishing.rules.CatchRule;
 import de.raindancer.modules.fishing.store.RodTags;
@@ -204,8 +206,8 @@ public final class CatchService implements IFishingService {
                 } else if (fish.amount() > 1) {
                     messages.send(player, "fishing.caught.double", "fish", fish.kind().name());
                 }
-                if (fish.tier().atLeast(Tier.RARE)) {
-                    effects.play(player.getUniqueId(), fish.tier().atLeast(Tier.EPIC) ? Cues.REWARD : Cues.EARNED);
+                if (fish.tier().atLeast(Rarity.RARE)) {
+                    effects.play(player.getUniqueId(), fish.tier().atLeast(Rarity.EPIC) ? Cues.REWARD : Cues.EARNED);
                     messages.send(player, "fishing.caught.fish", "fish", fish.kind().name(),
                             "tier", fish.tier().title(), "weight", weight);
                 }
@@ -220,7 +222,7 @@ public final class CatchService implements IFishingService {
             }
             case Catch.Chest chest -> {
                 effects.play(player.getUniqueId(), Cues.REWARD);
-                messages.send(player, "fishing.caught.chest", "chest", chest.tier().chestName());
+                messages.send(player, "fishing.caught.chest", "chest", Tiers.chestName(chest.tier()));
             }
             case Catch.Vanilla vanilla -> {
                 // vanilla's own catch, vanilla's own experience

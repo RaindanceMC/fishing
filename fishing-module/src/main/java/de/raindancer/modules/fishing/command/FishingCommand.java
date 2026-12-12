@@ -1,5 +1,7 @@
 package de.raindancer.modules.fishing.command;
 
+import de.raindancer.modules.fishing.model.Tiers;
+
 import de.raindancer.modules.fishing.store.FixedSpotStore;
 import de.raindancer.core.platform.util.Scheduling;
 import de.raindancer.core.platform.command.PlayerLookup;
@@ -7,7 +9,7 @@ import de.raindancer.core.platform.command.PlayerTargets;
 import de.raindancer.modules.fishing.FishingServices;
 import de.raindancer.modules.fishing.model.Dish;
 import de.raindancer.modules.fishing.model.FishKind;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 import de.raindancer.modules.fishing.model.Water;
 import de.raindancer.modules.fishing.util.PermissionNodes;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -215,7 +217,7 @@ public final class FishingCommand implements IFishingCommand {
     }
 
     private void createFixed(FishingServices live, Player viewer, String[] args) {
-        Tier tier = args.length < 3 ? null : Tier.parse(args[2]).orElse(null);
+        Rarity tier = args.length < 3 ? null : Tiers.parse(args[2]).orElse(null);
         double radius = de.raindancer.modules.fishing.model.Spot.WANDERING_RADIUS;
         if (args.length >= 4) {
             try {
@@ -228,10 +230,10 @@ public final class FishingCommand implements IFishingCommand {
             live.messages().send(viewer, "fishing.spot.usage");
             return;
         }
-        Tier best = tier;
+        Rarity best = tier;
         double reach = radius;
         target(live, viewer).ifPresent(target -> {
-            if (best == Tier.MYTHIC && target.water() != Water.VOID) {
+            if (best == Rarity.MYTHIC && target.water() != Water.VOID) {
                 live.messages().send(viewer, "fishing.spot.void-only");
                 return;
             }
@@ -383,7 +385,7 @@ public final class FishingCommand implements IFishingCommand {
                 yield live.catalog().fish(fishId).map(fish -> live.forge().fish(fish, 1, mutation));
             }
             case "dish" -> live.catalog().dish(id).map(dish -> live.forge().dish(dish, 1));
-            case "chest" -> Tier.parse(id).map(tier -> live.forge().chest(tier, 1));
+            case "chest" -> Tiers.parse(id).map(tier -> live.forge().chest(tier, 1));
             case "rod" -> de.raindancer.modules.fishing.model.RodTier.parse(id).map(rod -> live.forge().rod(rod));
             case "bait" -> de.raindancer.modules.fishing.model.Bait.parse(id).map(bait -> live.forge().bait(bait, 1));
             case "net" -> Optional.of(live.forge().net());
@@ -433,7 +435,7 @@ public final class FishingCommand implements IFishingCommand {
             List<String> options = switch (args.length) {
                 case 2 -> List.of("create", "list", "remove");
                 case 3 -> args[1].equalsIgnoreCase("create")
-                        ? java.util.Arrays.stream(Tier.values()).map(Tier::id).toList()
+                        ? java.util.Arrays.stream(Rarity.values()).map(Rarity::id).toList()
                         : args[1].equalsIgnoreCase("remove") && sender instanceof Player player
                         ? services.get().spots().fixedIn(player.getWorld(), player.getLocation()).stream()
                                 .map(spot -> spot.id().toString().substring(0, 8)).toList()
@@ -469,8 +471,8 @@ public final class FishingCommand implements IFishingCommand {
             for (Dish dish : services.get().catalog().dishes()) {
                 items.add("dish:" + dish.id());
             }
-            for (Tier tier : Tier.values()) {
-                items.add("chest:" + tier.chest());
+            for (Rarity tier : Rarity.values()) {
+                items.add("chest:" + Tiers.chestId(tier));
             }
             for (de.raindancer.modules.fishing.model.RodTier rod : de.raindancer.modules.fishing.model.RodTier.values()) {
                 items.add("rod:" + rod.id());

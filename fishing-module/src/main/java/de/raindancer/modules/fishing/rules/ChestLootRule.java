@@ -5,7 +5,7 @@ import de.raindancer.modules.fishing.model.Catalog;
 import de.raindancer.modules.fishing.model.FishKind;
 import de.raindancer.modules.fishing.model.Reward;
 import de.raindancer.modules.fishing.model.RodSkin;
-import de.raindancer.modules.fishing.model.Tier;
+import de.raindancer.core.content.Rarity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,15 +18,15 @@ import java.util.Random;
  */
 public final class ChestLootRule implements IFishingRule {
 
-    private record Entry(Tier from, Tier to, int weight, String material, int least, int most, int bookLevels,
+    private record Entry(Rarity from, Rarity to, int weight, String material, int least, int most, int bookLevels,
                          Bait bait) {
 
-        boolean in(Tier tier) {
+        boolean in(Rarity tier) {
             return tier.atLeast(from) && to.atLeast(tier);
         }
 
         /** The chest's own things weigh most, the tier below's next. */
-        int weightIn(Tier tier) {
+        int weightIn(Rarity tier) {
             int below = tier.ordinal() - from.ordinal();
             return below == 0 ? weight * 3 : below == 1 ? weight * 2 : weight;
         }
@@ -42,22 +42,22 @@ public final class ChestLootRule implements IFishingRule {
         }
     }
 
-    private static Entry item(Tier from, int weight, String material, int least, int most) {
-        return new Entry(from, Tier.MYTHIC, weight, material, least, most, 0, null);
+    private static Entry item(Rarity from, int weight, String material, int least, int most) {
+        return new Entry(from, Rarity.MYTHIC, weight, material, least, most, 0, null);
     }
 
     /** Something only the low chests hold: past Pearl it is not worth the lid. */
-    private static Entry cheap(Tier from, int weight, String material, int least, int most) {
-        return new Entry(from, Tier.RARE, weight, material, least, most, 0, null);
+    private static Entry cheap(Rarity from, int weight, String material, int least, int most) {
+        return new Entry(from, Rarity.RARE, weight, material, least, most, 0, null);
     }
 
-    private static Entry book(Tier from, int weight, int levels) {
-        return new Entry(from, Tier.MYTHIC, weight, "enchanted_book", 1, 1, levels, null);
+    private static Entry book(Rarity from, int weight, int levels) {
+        return new Entry(from, Rarity.MYTHIC, weight, "enchanted_book", 1, 1, levels, null);
     }
 
     /** The module's own bait of this tier, from its own chest up to two tiers past it. */
     private static Entry bait(Bait bait, int weight, int least, int most) {
-        Tier to = Tier.values()[Math.min(Tier.MYTHIC.ordinal(), bait.tier().ordinal() + 2)];
+        Rarity to = Rarity.values()[Math.min(Rarity.MYTHIC.ordinal(), bait.tier().ordinal() + 2)];
         return new Entry(bait.tier(), to, weight, "bait", least, most, 0, bait);
     }
 
@@ -65,57 +65,57 @@ public final class ChestLootRule implements IFishingRule {
             // No string, lily pads, nuggets, iron, lapis, stray emeralds or experience bottles: what a chest holds is
             // worth the lid, from the Driftwood chest up — bait, books, pearls, food for the road, now and then a diamond.
             bait(Bait.WRIGGLER, 35, 4, 8),
-            cheap(Tier.COMMON, 15, "ender_pearl", 1, 2),
-            cheap(Tier.COMMON, 6, "golden_apple", 1, 1),
-            cheap(Tier.COMMON, 15, "golden_carrot", 4, 8),
-            cheap(Tier.COMMON, 8, "name_tag", 1, 1),
-            cheap(Tier.COMMON, 5, "diamond", 1, 1),
-            book(Tier.COMMON, 15, 8),
+            cheap(Rarity.COMMON, 15, "ender_pearl", 1, 2),
+            cheap(Rarity.COMMON, 6, "golden_apple", 1, 1),
+            cheap(Rarity.COMMON, 15, "golden_carrot", 4, 8),
+            cheap(Rarity.COMMON, 8, "name_tag", 1, 1),
+            cheap(Rarity.COMMON, 5, "diamond", 1, 1),
+            book(Rarity.COMMON, 15, 8),
             bait(Bait.SHIMMER, 25, 3, 6),
-            cheap(Tier.UNCOMMON, 12, "ender_pearl", 2, 4),
-            cheap(Tier.UNCOMMON, 10, "saddle", 1, 1),
-            cheap(Tier.UNCOMMON, 10, "diamond", 1, 2),
-            book(Tier.UNCOMMON, 12, 14),
+            cheap(Rarity.UNCOMMON, 12, "ender_pearl", 2, 4),
+            cheap(Rarity.UNCOMMON, 10, "saddle", 1, 1),
+            cheap(Rarity.UNCOMMON, 10, "diamond", 1, 2),
+            book(Rarity.UNCOMMON, 12, 14),
             bait(Bait.GILDED, 20, 2, 4),
-            item(Tier.RARE, 15, "diamond", 1, 2),
-            cheap(Tier.RARE, 8, "ender_pearl", 4, 8),
-            item(Tier.RARE, 8, "nautilus_shell", 1, 1),
-            item(Tier.RARE, 6, "golden_apple", 1, 1),
-            book(Tier.RARE, 12, 18),
+            item(Rarity.RARE, 15, "diamond", 1, 2),
+            cheap(Rarity.RARE, 8, "ender_pearl", 4, 8),
+            item(Rarity.RARE, 8, "nautilus_shell", 1, 1),
+            item(Rarity.RARE, 6, "golden_apple", 1, 1),
+            book(Rarity.RARE, 12, 18),
             bait(Bait.ABYSS, 12, 2, 4),
-            item(Tier.EPIC, 14, "diamond", 2, 4),
-            item(Tier.EPIC, 8, "nautilus_shell", 1, 2),
-            item(Tier.EPIC, 5, "heart_of_the_sea", 1, 1),
-            item(Tier.EPIC, 6, "golden_apple", 1, 2),
-            book(Tier.EPIC, 12, 24),
-            book(Tier.EPIC, 10, 27),
+            item(Rarity.EPIC, 14, "diamond", 2, 4),
+            item(Rarity.EPIC, 8, "nautilus_shell", 1, 2),
+            item(Rarity.EPIC, 5, "heart_of_the_sea", 1, 1),
+            item(Rarity.EPIC, 6, "golden_apple", 1, 2),
+            book(Rarity.EPIC, 12, 24),
+            book(Rarity.EPIC, 10, 27),
             bait(Bait.STARLURE, 8, 1, 3),
-            item(Tier.LEGENDARY, 10, "netherite_scrap", 1, 2),
-            item(Tier.LEGENDARY, 10, "diamond", 4, 8),
-            item(Tier.LEGENDARY, 6, "heart_of_the_sea", 1, 1),
-            item(Tier.LEGENDARY, 3, "trident", 1, 1),
-            item(Tier.LEGENDARY, 4, "netherite_upgrade_smithing_template", 1, 1),
-            item(Tier.LEGENDARY, 3, "enchanted_golden_apple", 1, 1),
-            book(Tier.LEGENDARY, 12, 30),
-            book(Tier.LEGENDARY, 4, 30),
+            item(Rarity.LEGENDARY, 10, "netherite_scrap", 1, 2),
+            item(Rarity.LEGENDARY, 10, "diamond", 4, 8),
+            item(Rarity.LEGENDARY, 6, "heart_of_the_sea", 1, 1),
+            item(Rarity.LEGENDARY, 3, "trident", 1, 1),
+            item(Rarity.LEGENDARY, 4, "netherite_upgrade_smithing_template", 1, 1),
+            item(Rarity.LEGENDARY, 3, "enchanted_golden_apple", 1, 1),
+            book(Rarity.LEGENDARY, 12, 30),
+            book(Rarity.LEGENDARY, 4, 30),
             bait(Bait.VOIDLURE, 6, 1, 2),
-            item(Tier.MYTHIC, 10, "netherite_ingot", 1, 2),
-            item(Tier.MYTHIC, 8, "diamond_block", 2, 5),
-            item(Tier.MYTHIC, 6, "netherite_scrap", 3, 6),
-            item(Tier.MYTHIC, 2, "nether_star", 1, 1),
-            item(Tier.MYTHIC, 6, "enchanted_golden_apple", 1, 1),
-            item(Tier.MYTHIC, 6, "shulker_shell", 2, 4),
-            item(Tier.MYTHIC, 4, "totem_of_undying", 1, 1),
-            book(Tier.MYTHIC, 3, 30),
-            item(Tier.MYTHIC, 2, "elytra", 1, 1));
+            item(Rarity.MYTHIC, 10, "netherite_ingot", 1, 2),
+            item(Rarity.MYTHIC, 8, "diamond_block", 2, 5),
+            item(Rarity.MYTHIC, 6, "netherite_scrap", 3, 6),
+            item(Rarity.MYTHIC, 2, "nether_star", 1, 1),
+            item(Rarity.MYTHIC, 6, "enchanted_golden_apple", 1, 1),
+            item(Rarity.MYTHIC, 6, "shulker_shell", 2, 4),
+            item(Rarity.MYTHIC, 4, "totem_of_undying", 1, 1),
+            book(Rarity.MYTHIC, 3, 30),
+            item(Rarity.MYTHIC, 2, "elytra", 1, 1));
 
     /** The prize an Abyss chest and better always holds, one of its tier's, drawn evenly. */
-    private static final java.util.Map<Tier, List<Entry>> PRIZE = java.util.Map.of(
-            Tier.EPIC, List.of(item(Tier.EPIC, 1, "diamond", 3, 6)),
-            Tier.LEGENDARY, List.of(item(Tier.LEGENDARY, 1, "diamond", 6, 10),
-                    item(Tier.LEGENDARY, 1, "diamond_block", 1, 2),
-                    item(Tier.LEGENDARY, 1, "netherite_scrap", 2, 4)),
-            Tier.MYTHIC, List.of(item(Tier.MYTHIC, 1, "netherite_ingot", 1, 3)));
+    private static final java.util.Map<Rarity, List<Entry>> PRIZE = java.util.Map.of(
+            Rarity.EPIC, List.of(item(Rarity.EPIC, 1, "diamond", 3, 6)),
+            Rarity.LEGENDARY, List.of(item(Rarity.LEGENDARY, 1, "diamond", 6, 10),
+                    item(Rarity.LEGENDARY, 1, "diamond_block", 1, 2),
+                    item(Rarity.LEGENDARY, 1, "netherite_scrap", 2, 4)),
+            Rarity.MYTHIC, List.of(item(Rarity.MYTHIC, 1, "netherite_ingot", 1, 3)));
 
     /** What a chest's money is worth against a Driftwood chest's. */
     private static final int[] MONEY = {1, 3, 8, 20, 60, 200};
@@ -130,7 +130,7 @@ public final class ChestLootRule implements IFishingRule {
     static final int SKIN_PERMILLE = 60;
 
     /** How many things besides money and fish come out of a chest of this tier. */
-    public int rolls(Tier tier) {
+    public int rolls(Rarity tier) {
         return 2 + tier.ordinal();
     }
 
@@ -149,12 +149,12 @@ public final class ChestLootRule implements IFishingRule {
      *
      * @param moneyBase what a Driftwood chest pays, about; zero for no money at all
      */
-    public List<Reward> open(Tier tier, long moneyBase, Random random) {
+    public List<Reward> open(Rarity tier, long moneyBase, Random random) {
         return open(tier, moneyBase, random, de.raindancer.modules.fishing.model.Perks.NONE);
     }
 
     /** @param perks the opener's skill tree: more money, and a chance of extra finds */
-    public List<Reward> open(Tier tier, long moneyBase, Random random, de.raindancer.modules.fishing.model.Perks perks) {
+    public List<Reward> open(Rarity tier, long moneyBase, Random random, de.raindancer.modules.fishing.model.Perks perks) {
         List<Reward> rewards = new ArrayList<>();
         if (moneyBase > 0) {
             long money = Math.round(moneyBase * MONEY[tier.ordinal()] * (0.8 + random.nextDouble() * 0.4)
@@ -199,7 +199,7 @@ public final class ChestLootRule implements IFishingRule {
     }
 
     /** Bait Box: a stack of the best bait this chest's tier would hold. */
-    private static Reward baitFor(Tier tier, Random random) {
+    private static Reward baitFor(Rarity tier, Random random) {
         Bait best = Bait.WRIGGLER;
         for (Bait bait : Bait.values()) {
             if (tier.atLeast(bait.tier())) {
